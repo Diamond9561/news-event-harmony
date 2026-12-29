@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "新闻事件通鸿蒙移动端"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "新闻事件通"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "新闻事件通"
+    }
+  ]
+}

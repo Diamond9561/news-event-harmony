@@ -1,0 +1,41 @@
+# Dependencies and local IDE configuration
+node_modules/
+**/node_modules/
+oh_modules/
+**/oh_modules/
+local.properties
+.idea/
+**/.idea/
+*.iml
+
+# HarmonyOS / hvigor build outputs
+build/
+**/build/
+.hvigor/
+**/.hvigor/
+.preview/
+**/.preview/
+.cxx/
+**/.cxx/
+**/.test/
+.appanalyzer/
+.build-sdk/
+.build-runtime/
+*.hap
+*.app
+*.hsp
+*.har
+
+# Editor and tool logs
+.clangd/
+.clang-format
+.clang-tidy
+*.log
+
+# Temporary API inspection files
+.api-inspect.js
+.news-api.json
+.news-detail-api.json
+.events-api.json
+.intl-api.json
+.info-api.json

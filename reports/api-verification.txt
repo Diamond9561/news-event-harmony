@@ -1,0 +1,5 @@
+PASS 五角色登录 admin/editor/reviewer/analyst/user
+PASS 分类接口 10 项（新闻资讯 + 9 分类）
+PASS 新闻接口 total=82, records=82, 封面与详情图字段完整
+PASS 事件接口 25 项，四种状态均存在
+PASS AI SSE session=10, message=27, citations=5, answerChars=304

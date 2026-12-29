@@ -1,0 +1,74 @@
+# 新闻事件通（HarmonyOS）
+
+「新闻事件通」是鸿蒙开发课程项目的移动端应用，复用 Web 版新闻事件管理系统的 Spring Boot 后端，采用 ArkTS 声明式 UI 与 Stage 模型开发。应用覆盖登录、首页轮播与新闻列表、九分类与新闻资讯、事件追踪、AI 问答、五角色个人中心、新闻详情、事件详情、收藏与观看历史等完整流程。
+
+## 快速开始
+
+1. 用 DevEco Studio 打开项目根目录，等待 ohpm 同步完成。
+2. 选择 API 26（HarmonyOS 6.0.0 及以上）的手机模拟器或真机。
+3. 运行 `entry` 模块。首次安装如提示签名，使用 DevEco Studio 自动签名即可。
+4. 登录页已预填普通用户 `user / 123456`，也可以点选其他演示角色：
+
+| 角色 | 账号 | 密码 | “我的”页专属内容 |
+| --- | --- | --- | --- |
+| 普通用户 | `user` | `123456` | 收藏推荐 |
+| 编辑 | `editor` | `123456` | 我的稿件 |
+| 审核 | `reviewer` | `123456` | 我的待办 |
+| 管理员 | `admin` | `123456` | 管理概览 |
+| 研判分析员 | `analyst` | `123456` | 我的关注 |
+
+后端地址为 `http://124.223.214.39/api`。应用已声明 `ohos.permission.INTERNET`，并通过 `network_config.json` 允许访问明文 HTTP 后端。网络失败或接口异常时自动展示随工程打包的真实接口副本，并在页面展示“本地/离线”状态。
+
+## 工程结构
+
+```text
+entry/src/main/ets/
+├── components/       CoverImage、NewsCard、EventCard、ImagePreviewDialog
+├── constants/        后端地址、图片域、AppStorage key 与主题色
+├── entryability/     UIAbility 入口，初始化 relationalStore
+├── models/           User、NewsItem、EventItem、AiMessage 等接口与泛型响应
+├── pages/            Index、MainPage、新闻/事件详情、排行、列表、关于
+├── testdata/         27 条新闻、10 个事件、10 个分类的真实响应副本
+├── utils/            HTTP、业务服务、纯逻辑、本地数据库、hilog
+└── views/            HomePage、CategoryPage、EventPage、AiPage、MinePage
+```
+
+## 主要功能
+
+- **首页**：`Search` 实时过滤、8 条 `Swiper` 自动轮播、新闻列表、已看过标记、下拉 `Refresh`、热度排行入口和 `swipeAction` 侧滑隐藏。
+- **分类**：横向页签包含“新闻资讯”与九个分类，切换后立即显示对应新闻。
+- **新闻详情**：标题、来源、时间、摘要、正文、要点、相关新闻和固定操作栏；封面与正文图均可点击后通过 `CustomDialog` 放大；点赞带动画，收藏写入本地数据库。
+- **事件**：四种状态以不同颜色标记并支持筛选；事件详情由 `router.getParams()` 取得 id 后用 `find` 定位事件，展示背景、最新进展、时间线和可点击的关联新闻。
+- **AI 问答**：调用后端 SSE 问答接口，解析会话号、增量回答与引用新闻；支持历史会话、新建对话、清空当前、反馈、快捷问题和无网本地回答。
+- **我的**：由 `@StorageProp('my-user')` 读取五角色用户；`GridRow` 导航、字号选择器、通知 `Toggle`、历史清理、关于页和退出登录。退出会清空 `AppStorage`、清理路由并替换到登录页。
+
+## 构建与验证
+
+工程提供了可复现的 Windows 脚本：
+
+```powershell
+# 生成 ArkTS 调试 HAP
+powershell -ExecutionPolicy Bypass -File scripts\build.ps1
+
+# 运行本地单元测试
+powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Task test
+
+# 真实后端接口集成验证
+node scripts\verify_api.js
+
+# 从真实后端重新生成 testdata（可选）
+node scripts\generate_mock.js
+```
+
+`scripts/build.ps1` 会在被忽略的 `.build-sdk` 目录建立最小 SDK 工具链覆盖层，避免 DevEco 26.0.0.461 在部分 Windows 环境中因 `restool` 找不到图像转码 DLL 而构建失败；不需要修改 DevEco 安装目录。也可以在 DevEco Studio 中直接构建。
+
+最新结果见 [测试报告](docs/TEST_REPORT.md)、[实验对应表](docs/EXPERIMENT_MAPPING.md) 与 [运行截图说明](screenshots/README.md)。
+
+## 数据与状态约定
+
+- 登录用户统一存入 `AppStorage` 的 `my-user`，令牌为 `auth-token`，主框架页签为 `main-tab-index`。
+- `relationalStore` 数据库名为 `news_event_local.db`，收藏表与历史表保存在本机。
+- 后端返回的相对图片路径统一由 `CoverImage` 拼接图片域名；加载失败时显示应用内置的渐变占位图。
+- 模拟数据来自真实接口响应而非人工模板：新闻保留标题、摘要、正文、两张图片、分类、事件和统计字段；事件保留背景、进展、状态、时间和图片字段。
+
+本项目只做本地实现与验证，未执行 Git 推送。
