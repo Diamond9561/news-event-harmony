@@ -1,0 +1,4 @@
+PASS 1.1 login hero uses opaque dark background; all light copy contrast >= 4.5:1
+PASS 1.1 carousel has looped previous/next controls outside slide click target
+PASS 1.1 all secondary pages use one non-overlapping PageHeader with router.back
+PASS 1.1 history management supports per-item select, select-all, confirm, disabled empty action and DB sync

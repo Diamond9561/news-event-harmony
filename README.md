@@ -2,6 +2,8 @@
 
 「新闻事件通」是鸿蒙开发课程项目的移动端应用，复用 Web 版新闻事件管理系统的 Spring Boot 后端，采用 ArkTS 声明式 UI 与 Stage 模型开发。应用覆盖登录、首页轮播与新闻列表、九分类与新闻资讯、事件追踪、AI 问答、五角色个人中心、新闻详情、事件详情、收藏与观看历史等完整流程。
 
+当前版本：**1.1.0**。本版修复登录页首屏对比度、为首页轮播增加循环左右箭头、统一所有二级页面的可点击返回栏，并将观看历史清理升级为支持逐条勾选、全选、确认删除和数据库同步的管理页。
+
 ## 快速开始
 
 1. 用 DevEco Studio 打开项目根目录，等待 ohpm 同步完成。
@@ -35,12 +37,12 @@ entry/src/main/ets/
 
 ## 主要功能
 
-- **首页**：`Search` 实时过滤、8 条 `Swiper` 自动轮播、新闻列表、已看过标记、下拉 `Refresh`、热度排行入口和 `swipeAction` 侧滑隐藏。
+- **首页**：`Search` 实时过滤、8 条 `Swiper` 自动轮播与循环左右箭头、新闻列表、已看过标记、下拉 `Refresh`、热度排行入口和 `swipeAction` 侧滑隐藏。
 - **分类**：横向页签包含“新闻资讯”与九个分类，切换后立即显示对应新闻。
 - **新闻详情**：标题、来源、时间、摘要、正文、要点、相关新闻和固定操作栏；封面与正文图均可点击后通过 `CustomDialog` 放大；点赞带动画，收藏写入本地数据库。
 - **事件**：四种状态以不同颜色标记并支持筛选；事件详情由 `router.getParams()` 取得 id 后用 `find` 定位事件，展示背景、最新进展、时间线和可点击的关联新闻。
 - **AI 问答**：调用后端 SSE 问答接口，解析会话号、增量回答与引用新闻；支持历史会话、新建对话、清空当前、反馈、快捷问题和无网本地回答。
-- **我的**：由 `@StorageProp('my-user')` 读取五角色用户；`GridRow` 导航、字号选择器、通知 `Toggle`、历史清理、关于页和退出登录。退出会清空 `AppStorage`、清理路由并替换到登录页。
+- **我的**：由 `@StorageProp('my-user')` 读取五角色用户；`GridRow` 导航、字号选择器、通知 `Toggle`、观看历史管理、关于页和退出登录。历史管理页支持逐条勾选、全选、确认清除，并同步删除 `relationalStore` 中的记录。退出会清空 `AppStorage`、清理路由并替换到登录页。
 
 ## 构建与验证
 
@@ -56,13 +58,16 @@ powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Task test
 # 真实后端接口集成验证
 node scripts\verify_api.js
 
+# 1.1 四项修复的结构、对比度与交互约束回归检查
+node scripts\verify_1_1.js
+
 # 从真实后端重新生成 testdata（可选）
 node scripts\generate_mock.js
 ```
 
 `scripts/build.ps1` 会在被忽略的 `.build-sdk` 目录建立最小 SDK 工具链覆盖层，避免 DevEco 26.0.0.461 在部分 Windows 环境中因 `restool` 找不到图像转码 DLL 而构建失败；不需要修改 DevEco 安装目录。也可以在 DevEco Studio 中直接构建。
 
-最新结果见 [测试报告](docs/TEST_REPORT.md)、[实验对应表](docs/EXPERIMENT_MAPPING.md) 与 [运行截图说明](screenshots/README.md)。
+最新结果见 [1.1 修复报告](docs/RELEASE_1.1_REPORT.md)、[测试报告](docs/TEST_REPORT.md)、[实验对应表](docs/EXPERIMENT_MAPPING.md) 与 [运行截图说明](screenshots/README.md)。
 
 ## 数据与状态约定
 

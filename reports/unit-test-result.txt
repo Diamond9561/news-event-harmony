@@ -29,4 +29,8 @@ test=离线AI回答包含本地标记和可点击来源
 result=Success
 test=热度排行按综合热度降序
 result=Success
-Tests run: 15, Failure: 0, Error: 0, Pass: 15, Ignore: 0
+test=观看历史勾选支持逐项切换
+result=Success
+test=观看历史只删除已勾选记录
+result=Success
+Tests run: 17, Failure: 0, Error: 0, Pass: 17, Ignore: 0

@@ -6,6 +6,7 @@
     "pages/EventDetailPage",
     "pages/RankingPage",
     "pages/ListPage",
+    "pages/HistoryManagePage",
     "pages/AboutPage"
   ]
 }

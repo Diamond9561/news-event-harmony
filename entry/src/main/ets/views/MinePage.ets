@@ -37,6 +37,7 @@ const MINE_NAV_ITEMS: MineNavItem[] = [
 @Component
 export struct MinePage {
   @StorageProp('my-user') currentUser: User = EMPTY_USER;
+  @StorageProp('history-revision') historyRevision: number = 0;
   @State notificationEnabled: boolean = true;
   @State fontLabel: string = '标准';
   @State avatarFailed: boolean = false;
@@ -48,6 +49,10 @@ export struct MinePage {
   private initials(): string {
     const name: string = this.displayName();
     return name.length > 0 ? name.substring(0, 1) : '读';
+  }
+
+  private historyCount(): number {
+    return this.historyRevision >= 0 ? LocalStore.getHistoryIds().length : 0;
   }
 
   private openList(type: string, title: string): void {
@@ -195,7 +200,7 @@ export struct MinePage {
       } else {
         Row({ space: 8 }) {
           this.metricCard('0', '我的收藏', PRIMARY)
-          this.metricCard(LocalStore.getHistoryIds().length.toString(), '观看历史', BLUE)
+          this.metricCard(this.historyCount().toString(), '观看历史', BLUE)
           this.metricCard('5', '推荐主题', SUCCESS)
         }
         .width('100%')
@@ -394,16 +399,14 @@ export struct MinePage {
                 .fontSize(14)
                 .fontColor(TEXT_MAIN)
                 .layoutWeight(1)
-              Text('清理  ›')
+              Text('管理  ›')
                 .fontSize(12)
                 .fontColor(TEXT_SUB)
             }
             .width('100%')
             .padding({ top: 11, bottom: 11 })
             .onClick(() => {
-              LocalStore.clearHistory().then(() => {
-                promptAction.showToast({ message: '观看历史已清除', duration: 1400 });
-              });
+              router.pushUrl({ url: 'pages/HistoryManagePage' });
             })
 
             Divider().color(DIVIDER)
@@ -422,7 +425,7 @@ export struct MinePage {
                 .fontSize(14)
                 .fontColor(TEXT_MAIN)
                 .layoutWeight(1)
-              Text('v1.0  ›')
+              Text('v1.1  ›')
                 .fontSize(12)
                 .fontColor(TEXT_SUB)
             }

@@ -201,3 +201,14 @@ export function localAiAnswer(question: string, news: NewsItem[]): AiReply {
 export function isSafeBackTarget(previousPath: string): boolean {
   return previousPath === 'pages/MainPage';
 }
+
+export function toggleSelectedId(selectedIds: number[], id: number): number[] {
+  if (selectedIds.indexOf(id) >= 0) {
+    return selectedIds.filter((item: number) => item !== id);
+  }
+  return selectedIds.concat([id]);
+}
+
+export function removeSelectedIds(ids: number[], selectedIds: number[]): number[] {
+  return ids.filter((id: number) => selectedIds.indexOf(id) < 0);
+}

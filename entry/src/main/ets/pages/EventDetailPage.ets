@@ -1,6 +1,7 @@
 import { router, promptAction } from '@kit.ArkUI';
 import { CoverImage } from '../components/CoverImage';
 import { CompactNewsRow } from '../components/NewsCard';
+import { PageHeader } from '../components/PageHeader';
 import {
   DIVIDER,
   PAGE_BG,
@@ -82,50 +83,12 @@ struct EventDetailPage {
 
   build() {
     Column() {
-      RelativeContainer() {
-        Text('‹')
-          .id('back')
-          .fontSize(34)
-          .fontColor(TEXT_MAIN)
-          .width(52)
-          .height(52)
-          .textAlign(TextAlign.Center)
-          .alignRules({
-            top: { anchor: '__container__', align: VerticalAlign.Top },
-            left: { anchor: '__container__', align: HorizontalAlign.Start }
-          })
-          .onClick(() => {
-            router.back();
-          })
-        Text('事件详情')
-          .id('title')
-          .fontSize(17)
-          .fontWeight(FontWeight.Bold)
-          .fontColor(TEXT_MAIN)
-          .width('100%')
-          .height(52)
-          .textAlign(TextAlign.Center)
-          .alignRules({
-            top: { anchor: '__container__', align: VerticalAlign.Top },
-            middle: { anchor: '__container__', align: HorizontalAlign.Center }
-          })
-        Text(this.offline ? '本地' : '在线')
-          .id('status')
-          .fontSize(10)
-          .fontWeight(FontWeight.Bold)
-          .fontColor(this.offline ? '#9B5600' : '#13764A')
-          .backgroundColor(this.offline ? '#FFF2D9' : '#E5F7EE')
-          .padding({ left: 8, right: 8, top: 4, bottom: 4 })
-          .borderRadius(8)
-          .margin({ right: 14, top: 15 })
-          .alignRules({
-            top: { anchor: '__container__', align: VerticalAlign.Top },
-            right: { anchor: '__container__', align: HorizontalAlign.End }
-          })
-      }
-      .width('100%')
-      .height(52)
-      .backgroundColor(SURFACE)
+      PageHeader({
+        title: '事件详情',
+        badgeText: this.offline ? '本地' : '在线',
+        badgeColor: this.offline ? '#9B5600' : '#13764A',
+        badgeBackground: this.offline ? '#FFF2D9' : '#E5F7EE'
+      })
 
       if (this.loading) {
         Progress({ value: 45, total: 100, type: ProgressType.Linear })

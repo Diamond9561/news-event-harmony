@@ -1,4 +1,4 @@
-# 测试与验收记录
+# 测试与验收记录（1.1）
 
 测试日期：2026-12-29。测试环境：Windows 11、DevEco Studio 26.0.0.461、HarmonyOS SDK API 26.0.0、Node.js 24。
 
@@ -6,6 +6,7 @@
 
 - 命令：`powershell -ExecutionPolicy Bypass -File scripts\build.ps1`
 - 结果：`BUILD SUCCESSFUL`。
+- 版本：`1.1.0`（versionCode `1001000`）。
 - 产物：`entry/build/default/outputs/default/entry-default-unsigned.hap`，并复制到 `releases/NewsEventTong-debug-unsigned.hap`。
 - 资源编译、ArkTS 编译、打包与 PackingCheck 全部通过。未配置签名，因此产物为 unsigned；DevEco Studio 运行时可用自动签名。
 - 编译器仅保留课程指定 API（`router.pushUrl/getParams/back`、全局弹窗等）在 API 26 的弃用提示，没有 ArkTS 编译错误。
@@ -14,7 +15,7 @@
 
 命令：`powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Task test`
 
-结果：**Tests run: 15, Failure: 0, Error: 0, Pass: 15, Ignore: 0**。原始结果保存在 `reports/unit-test-result.txt`。
+结果：**Tests run: 17, Failure: 0, Error: 0, Pass: 17, Ignore: 0**。1.1 原始结果保存在 `reports/unit-test-result-1.1.txt`。
 
 | # | 用例 | 覆盖验收点 | 结果 |
 | --- | --- | --- | --- |
@@ -33,6 +34,21 @@
 | 13 | 事件状态标签与颜色互不混淆 | 四状态颜色 | PASS |
 | 14 | 离线AI回答包含本地标记和可点击来源 | AI 断网兜底 | PASS |
 | 15 | 热度排行按综合热度降序 | 轮播/排行热度入口 | PASS |
+| 16 | 观看历史勾选支持逐项切换 | 历史管理逐条选择 | PASS |
+| 17 | 观看历史只删除已勾选记录 | 历史管理按选中集合删除 | PASS |
+
+## 2.1 版本 1.1 回归检查
+
+命令：`node scripts\verify_1_1.js`
+
+```text
+PASS 1.1 login hero uses opaque dark background; all light copy contrast >= 4.5:1
+PASS 1.1 carousel has looped previous/next controls outside slide click target
+PASS 1.1 all secondary pages use one non-overlapping PageHeader with router.back
+PASS 1.1 history management supports per-item select, select-all, confirm, disabled empty action and DB sync
+```
+
+详细根因、修改与逐项复验见 `docs/RELEASE_1.1_REPORT.md`，原始输出见 `reports/verification-1.1.txt`。
 
 ## 3. 真实后端集成验证
 

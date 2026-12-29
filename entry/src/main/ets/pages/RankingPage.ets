@@ -1,5 +1,6 @@
 import { router } from '@kit.ArkUI';
 import { CoverImage } from '../components/CoverImage';
+import { PageHeader } from '../components/PageHeader';
 import {
   DIVIDER,
   NAVY,
@@ -85,38 +86,13 @@ struct RankingPage {
 
   build() {
     Column() {
-      Row({ space: 10 }) {
-        Text('‹')
-          .fontSize(34)
-          .fontColor(TEXT_MAIN)
-          .width(42)
-          .height(52)
-          .textAlign(TextAlign.Center)
-          .onClick(() => {
-            router.back();
-          })
-        Column({ space: 1 }) {
-          Text('新闻热度排行')
-            .fontSize(20)
-            .fontWeight(FontWeight.Bold)
-            .fontColor(TEXT_MAIN)
-          Text('浏览、点赞与重要议题综合计算')
-            .fontSize(10)
-            .fontColor(TEXT_SUB)
-        }
-        .alignItems(HorizontalAlign.Start)
-        .layoutWeight(1)
-        Text(this.offline ? '本地' : '实时')
-          .fontSize(10)
-          .fontWeight(FontWeight.Bold)
-          .fontColor(this.offline ? '#9B5600' : '#13764A')
-          .backgroundColor(this.offline ? '#FFF2D9' : '#E5F7EE')
-          .padding({ left: 8, right: 8, top: 4, bottom: 4 })
-          .borderRadius(8)
-      }
-      .width('100%')
-      .padding({ left: 10, right: 14, top: 0, bottom: 0 })
-      .backgroundColor(SURFACE)
+      PageHeader({
+        title: '新闻热度排行',
+        subtitle: '浏览、点赞与重要议题综合计算',
+        badgeText: this.offline ? '本地' : '实时',
+        badgeColor: this.offline ? '#9B5600' : '#13764A',
+        badgeBackground: this.offline ? '#FFF2D9' : '#E5F7EE'
+      })
 
       if (this.loading) {
         Progress({ value: 55, total: 100, type: ProgressType.Linear })

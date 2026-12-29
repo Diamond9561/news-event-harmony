@@ -6,7 +6,6 @@ import {
   PRIMARY,
   PRIMARY_SOFT,
   SURFACE,
-  TEXT_LIGHT,
   TEXT_MAIN,
   TEXT_SUB,
   TAB_STORAGE_KEY,
@@ -95,7 +94,8 @@ struct Index {
                   .fontColor('#FFFFFF')
                 Text('NEWS · EVENT · INSIGHT')
                   .fontSize(10)
-                  .fontColor('#FFFFFF99')
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor('#E6EDF9')
                   .letterSpacing(1.8)
               }
               .alignItems(HorizontalAlign.Start)
@@ -122,15 +122,20 @@ struct Index {
 
             Text('看清事件脉络，读懂世界变化')
               .fontSize(16)
-              .fontColor('#FFFFFFD9')
+              .fontWeight(FontWeight.Medium)
+              .fontColor('#F4F7FD')
               .margin({ top: 12 })
             Text('真实新闻  ·  事件追踪  ·  AI 研判')
               .fontSize(12)
-              .fontColor('#FFFFFF99')
+              .fontColor('#DCE7F8')
           }
           .width('100%')
           .alignItems(HorizontalAlign.Start)
           .padding({ left: 24, right: 24, top: 56, bottom: 34 })
+          .linearGradient({
+            angle: 145,
+            colors: [[NAVY, 0.0], ['#243B68', 1.0]]
+          })
 
           Column({ space: 16 }) {
             Column({ space: 5 }) {
@@ -153,7 +158,7 @@ struct Index {
                 .height(50)
                 .fontSize(15)
                 .fontColor(TEXT_MAIN)
-                .placeholderColor(TEXT_LIGHT)
+                .placeholderColor(TEXT_SUB)
                 .backgroundColor('#F6F8FB')
                 .borderRadius(13)
                 .padding({ left: 14, right: 14 })
@@ -169,7 +174,7 @@ struct Index {
                 .height(50)
                 .fontSize(15)
                 .fontColor(TEXT_MAIN)
-                .placeholderColor(TEXT_LIGHT)
+                .placeholderColor(TEXT_SUB)
                 .backgroundColor('#F6F8FB')
                 .borderRadius(13)
                 .padding({ left: 14, right: 14 })
@@ -223,7 +228,7 @@ struct Index {
                 Blank()
                 Text('统一密码 123456')
                   .fontSize(11)
-                  .fontColor(TEXT_LIGHT)
+                  .fontColor(TEXT_SUB)
               }
               .width('100%')
 
@@ -246,7 +251,7 @@ struct Index {
                         .fontColor(this.username === account.username ? PRIMARY : TEXT_MAIN)
                       Text(account.username)
                         .fontSize(10)
-                        .fontColor(TEXT_LIGHT)
+                        .fontColor(TEXT_SUB)
                     }
                     .alignItems(HorizontalAlign.Start)
                   }

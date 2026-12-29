@@ -1,4 +1,5 @@
 import { router } from '@kit.ArkUI';
+import { PageHeader } from '../components/PageHeader';
 import {
   DIVIDER,
   NAVY,
@@ -30,24 +31,7 @@ const FEATURES: FeatureItem[] = [
 struct AboutPage {
   build() {
     Column() {
-      Row({ space: 10 }) {
-        Text('‹')
-          .fontSize(34)
-          .fontColor(TEXT_MAIN)
-          .width(42)
-          .height(54)
-          .textAlign(TextAlign.Center)
-          .onClick(() => {
-            router.back();
-          })
-        Text('关于新闻事件通')
-          .fontSize(19)
-          .fontWeight(FontWeight.Bold)
-          .fontColor(TEXT_MAIN)
-      }
-      .width('100%')
-      .padding({ left: 10, right: 14 })
-      .backgroundColor(SURFACE)
+      PageHeader({ title: '关于新闻事件通' })
 
       Scroll() {
         Column({ space: 15 }) {
@@ -65,7 +49,7 @@ struct AboutPage {
               .fontSize(25)
               .fontWeight(FontWeight.Bold)
               .fontColor('#FFFFFF')
-            Text('HarmonyOS 移动端 · v1.0.0')
+            Text('HarmonyOS 移动端 · v1.1.0')
               .fontSize(12)
               .fontColor('#FFFFFFB8')
             Text('复用 Web 版新闻事件管理系统后端，为移动场景重新组织新闻阅读、事件追踪与 AI 研判流程。')

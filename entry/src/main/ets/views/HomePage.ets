@@ -31,6 +31,7 @@ export struct HomePage {
   @State offline: boolean = false;
   @State isRefreshing: boolean = false;
   @State swipeTargetId: number = 0;
+  private bannerController: SwiperController = new SwiperController();
 
   aboutToAppear(): void {
     this.viewedIds = LocalStore.getHistoryIds();
@@ -233,17 +234,57 @@ export struct HomePage {
 
         if (this.keyword.trim().length === 0) {
           ListItem() {
-            Swiper() {
-              ForEach(this.news.slice(0, 8), (item: NewsItem) => {
-                this.carouselCard(item)
-              }, (item: NewsItem) => item.id.toString())
+            Stack({ alignContent: Alignment.Center }) {
+              Swiper(this.bannerController) {
+                ForEach(this.news.slice(0, 8), (item: NewsItem) => {
+                  this.carouselCard(item)
+                }, (item: NewsItem) => item.id.toString())
+              }
+              .autoPlay(true)
+              .interval(3500)
+              .loop(true)
+              .indicator(true)
+              .indicatorStyle({ color: '#FFFFFF66', selectedColor: PRIMARY })
+              .padding({ left: 16, right: 16 })
+              .height(208)
+
+              Button('‹')
+                .type(ButtonType.Circle)
+                .width(34)
+                .height(34)
+                .padding(0)
+                .fontSize(24)
+                .fontWeight(FontWeight.Bold)
+                .fontColor('#FFFFFF')
+                .backgroundColor('#D914213D')
+                .border({ width: 1, color: '#66FFFFFF' })
+                .align(Alignment.TopStart)
+                .margin({ left: 24, top: 12 })
+                .zIndex(2)
+                .accessibilityText('上一张轮播图')
+                .onClick(() => {
+                  this.bannerController.showPrevious();
+                })
+
+              Button('›')
+                .type(ButtonType.Circle)
+                .width(34)
+                .height(34)
+                .padding(0)
+                .fontSize(24)
+                .fontWeight(FontWeight.Bold)
+                .fontColor('#FFFFFF')
+                .backgroundColor('#D914213D')
+                .border({ width: 1, color: '#66FFFFFF' })
+                .align(Alignment.TopEnd)
+                .margin({ right: 24, top: 12 })
+                .zIndex(2)
+                .accessibilityText('下一张轮播图')
+                .onClick(() => {
+                  this.bannerController.showNext();
+                })
             }
-            .autoPlay(true)
-            .interval(3500)
-            .loop(true)
-            .indicator(true)
-            .indicatorStyle({ color: '#FFFFFF66', selectedColor: PRIMARY })
-            .padding({ left: 16, right: 16 })
+            .width('100%')
             .height(208)
           }
 

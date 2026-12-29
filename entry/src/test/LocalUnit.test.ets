@@ -10,7 +10,9 @@ import {
   findDemoUser,
   heatScore,
   localAiAnswer,
+  removeSelectedIds,
   roleName,
+  toggleSelectedId,
   validateLoginInput
 } from '../main/ets/utils/AppLogic';
 
@@ -132,6 +134,25 @@ export default function localUnitTest() {
       expect(heatScore(sorted[0]) >= heatScore(sorted[1])).assertTrue();
       expect(heatScore(sorted[1]) >= heatScore(sorted[2])).assertTrue();
       expect(heatScore(sorted[0]) > 0).assertTrue();
+    });
+
+    it('观看历史勾选支持逐项切换', 0, () => {
+      const selected: number[] = toggleSelectedId([], 82);
+      expect(selected).assertContain(82);
+      let next: number[] = toggleSelectedId(selected, 70);
+      expect(next).assertContain(70);
+      next = toggleSelectedId(next, 82);
+      expect(next.indexOf(82)).assertEqual(-1);
+      expect(next).assertContain(70);
+    });
+
+    it('观看历史只删除已勾选记录', 0, () => {
+      const remaining: number[] = removeSelectedIds([82, 70, 64, 86], [70, 86]);
+      expect(remaining.length).assertEqual(2);
+      expect(remaining).assertContain(82);
+      expect(remaining).assertContain(64);
+      expect(remaining.indexOf(70)).assertEqual(-1);
+      expect(remaining.indexOf(86)).assertEqual(-1);
     });
   });
 }

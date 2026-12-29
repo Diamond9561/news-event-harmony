@@ -105,14 +105,25 @@ export class LocalStore {
     }
   }
 
-  static async clearHistory(): Promise<void> {
-    LocalStore.historyIds = [];
+  static async removeHistory(ids: number[]): Promise<boolean> {
+    if (ids.length === 0) {
+      return true;
+    }
     if (LocalStore.store !== undefined) {
       try {
-        await LocalStore.store.executeSql('DELETE FROM history_news');
+        for (let index: number = 0; index < ids.length; index++) {
+          await LocalStore.store.executeSql('DELETE FROM history_news WHERE news_id = ?', [ids[index]]);
+        }
       } catch (error) {
-        Logger.error('clear history failed: ' + JSON.stringify(error));
+        Logger.error('remove history failed: ' + JSON.stringify(error));
+        return false;
       }
     }
+    LocalStore.historyIds = LocalStore.historyIds.filter((id: number) => ids.indexOf(id) < 0);
+    return true;
+  }
+
+  static async clearHistory(): Promise<void> {
+    await LocalStore.removeHistory(LocalStore.historyIds.slice());
   }
 }

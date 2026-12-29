@@ -1,5 +1,6 @@
 import { router } from '@kit.ArkUI';
 import { CompactNewsRow } from '../components/NewsCard';
+import { PageHeader } from '../components/PageHeader';
 import {
   DIVIDER,
   PAGE_BG,
@@ -116,41 +117,13 @@ struct ListPage {
 
   build() {
     Column() {
-      Row({ space: 10 }) {
-        Text('‹')
-          .fontSize(34)
-          .fontColor(TEXT_MAIN)
-          .width(42)
-          .height(58)
-          .textAlign(TextAlign.Center)
-          .onClick(() => {
-            router.back();
-          })
-        Column({ space: 2 }) {
-          Text(this.title)
-            .fontSize(21)
-            .fontWeight(FontWeight.Bold)
-            .fontColor(TEXT_MAIN)
-          Text(this.subtitle())
-            .fontSize(10)
-            .fontColor(TEXT_SUB)
-            .maxLines(1)
-            .textOverflow({ overflow: TextOverflow.Ellipsis })
-        }
-        .alignItems(HorizontalAlign.Start)
-        .layoutWeight(1)
-
-        Text(this.visibleNews.length.toString() + ' 条')
-          .fontSize(11)
-          .fontWeight(FontWeight.Bold)
-          .fontColor(PRIMARY)
-          .backgroundColor(PRIMARY_SOFT)
-          .padding({ left: 9, right: 9, top: 5, bottom: 5 })
-          .borderRadius(9)
-      }
-      .width('100%')
-      .padding({ left: 10, right: 14, top: 0, bottom: 0 })
-      .backgroundColor(SURFACE)
+      PageHeader({
+        title: this.title,
+        subtitle: this.subtitle(),
+        badgeText: this.visibleNews.length.toString() + ' 条',
+        badgeColor: PRIMARY,
+        badgeBackground: PRIMARY_SOFT
+      })
 
       if (this.loading) {
         Progress({ value: 50, total: 100, type: ProgressType.Linear })
