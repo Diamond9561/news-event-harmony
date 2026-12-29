@@ -1,4 +1,4 @@
-# 测试与验收记录（1.5）
+# 测试与验收记录（1.6）
 
 测试日期：2026-12-29。测试环境：Windows 11、DevEco Studio 26.0.0.461、HarmonyOS SDK API 26.0.0、Node.js 24。
 
@@ -6,7 +6,7 @@
 
 - 命令：`powershell -ExecutionPolicy Bypass -File scripts\build.ps1`
 - 结果：`BUILD SUCCESSFUL`。
-- 版本：`1.5.0`（versionCode `1005000`）。
+- 版本：`1.6.0`（versionCode `1006000`）。
 - 产物：`entry/build/default/outputs/default/entry-default-unsigned.hap`，并复制到 `releases/NewsEventTong-debug-unsigned.hap`。
 - 资源编译、ArkTS 编译、打包与 PackingCheck 全部通过。未配置签名，因此产物为 unsigned；DevEco Studio 运行时可用自动签名。
 - 编译器仅保留课程指定 API（`router.pushUrl/getParams/back`、全局弹窗等）在 API 26 的弃用提示，没有 ArkTS 编译错误。
@@ -15,7 +15,7 @@
 
 命令：`powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Task test`
 
-结果：**Tests run: 28, Failure: 0, Error: 0, Pass: 28, Ignore: 0**。1.5 原始结果保存在 `reports/unit-test-result-1.5.txt`。
+结果：**Tests run: 32, Failure: 0, Error: 0, Pass: 32, Ignore: 0**。1.6 原始结果保存在 `reports/unit-test-result-1.6.txt`。
 
 | # | 用例 | 覆盖验收点 | 结果 |
 | --- | --- | --- | --- |
@@ -47,6 +47,10 @@
 | 26 | 审核待办记录与统计覆盖全部稿件 | 审核三板块统计 | PASS |
 | 27 | 研判关注以红心置顶且统计真实事件数 | 研判置顶与统计 | PASS |
 | 28 | 管理员只有概览与操作记录且无收藏推荐 | 管理员专属板块 | PASS |
+| 29 | 审核驳回理由保存后待办减少并进入记录 | 驳回工作流 | PASS |
+| 30 | 审核通过后待办减少并生成通过记录 | 通过工作流 | PASS |
+| 31 | 全部角色统计卡片均能下钻到对应记录 | 指标点击下钻 | PASS |
+| 32 | 研判具备分类占比、事件状态、热度趋势与研判表 | 专业化研判统计 | PASS |
 
 ## 2.1 版本 1.1 回归检查
 
@@ -134,6 +138,22 @@ PASS 1.5 five role metric/list counts are computed from the same real data
 ```
 
 详细修改见 `docs/RELEASE_1.5_REPORT.md`，逐条图片清单见 `docs/IMAGE_AUDIT_1.5.md`，角色报告见 `docs/ROLE_CENTER_1.5_REPORT.md`。
+
+## 2.6 版本 1.6 逐条校验
+
+命令：`node scripts\verify_1_6.js`
+
+```text
+PASS 1.6 header, clickable metrics, review workflow, charts, editor states, accounts and operation audit structures present
+EDITOR states draft=9,pending=19,rejected=7,published=47
+IMPORT success=60,failed=7,duplicate=15
+REVIEW initial approved=80,pending=2; after one rejection approved=80,rejected=1,pending=1,covered=82
+ANALYST follows=72,pinned=36,highEvents=11,tracking=15
+ADMIN news=82,events=25,accounts=5,operations=10 (each type=2)
+PASS 1.6 all multi-state distributions and dashboard totals are computed from real records
+```
+
+逐条验收见 `docs/RELEASE_1.6_REPORT.md`，角色详情见 `docs/ROLE_CENTER_1.6_REPORT.md`。
 
 ## 3. 真实后端集成验证
 

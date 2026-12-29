@@ -162,6 +162,13 @@ export interface RoleRouteParams {
   title: string;
 }
 
+export interface ReviewDecision {
+  newsId: number;
+  decision: string;
+  reason: string;
+  decidedAt: number;
+}
+
 export interface LoginPayload {
   username: string;
   password: string;

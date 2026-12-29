@@ -55,4 +55,12 @@ test=研判关注以红心置顶且统计真实事件数
 result=Success
 test=管理员只有概览与操作记录且无收藏推荐
 result=Success
-Tests run: 28, Failure: 0, Error: 0, Pass: 28, Ignore: 0
+test=审核驳回理由保存后待办减少并进入记录
+result=Success
+test=审核通过后待办减少并生成通过记录
+result=Success
+test=全部角色统计卡片均能下钻到对应记录
+result=Success
+test=研判具备分类占比、事件状态、热度趋势与研判表
+result=Success
+Tests run: 32, Failure: 0, Error: 0, Pass: 32, Ignore: 0

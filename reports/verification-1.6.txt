@@ -1,0 +1,7 @@
+PASS 1.6 header, clickable metrics, review workflow, charts, editor states, accounts and operation audit structures present
+EDITOR states draft=9,pending=19,rejected=7,published=47
+IMPORT success=60,failed=7,duplicate=15
+REVIEW initial approved=80,pending=2; after one rejection approved=80,rejected=1,pending=1,covered=82
+ANALYST follows=72,pinned=36,highEvents=11,tracking=15
+ADMIN news=82,events=25,accounts=5,operations=10 (each type=2)
+PASS 1.6 all multi-state distributions and dashboard totals are computed from real records

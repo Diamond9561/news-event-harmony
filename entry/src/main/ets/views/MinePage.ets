@@ -29,7 +29,8 @@ import {
   RoleCenterData,
   RoleMetric,
   RoleRecord,
-  RoleSection
+  RoleSection,
+  visibleRoleSections
 } from '../utils/RoleCenter';
 
 const EMPTY_USER: User = { id: 0, username: '', realName: '读者', roleCode: 'USER', token: '' };
@@ -39,6 +40,7 @@ export struct MinePage {
   @StorageProp('my-user') currentUser: User = EMPTY_USER;
   @StorageProp('history-revision') historyRevision: number = 0;
   @StorageProp('favorites-revision') favoritesRevision: number = 0;
+  @StorageProp('role-revision') roleRevision: number = 0;
   @State news: NewsItem[] = MOCK_NEWS.slice();
   @State events: EventItem[] = MOCK_EVENTS.slice();
   @State notificationEnabled: boolean = true;
@@ -63,10 +65,14 @@ export struct MinePage {
 
   private roleData(): RoleCenterData {
     // 读取两个 revision 使本地收藏/历史变化后当前视图重新计算。
-    const revisionToken: number = this.historyRevision + this.favoritesRevision;
+    const revisionToken: number = this.historyRevision + this.favoritesRevision + this.roleRevision;
     return revisionToken >= 0 ? buildRoleCenter(this.currentUser.roleCode, this.news, this.events,
-      LocalStore.getHistoryIds(), LocalStore.getFavoriteIds()) :
-      buildRoleCenter(this.currentUser.roleCode, this.news, this.events, [], []);
+      LocalStore.getHistoryIds(), LocalStore.getFavoriteIds(), LocalStore.getReviewDecisions()) :
+      buildRoleCenter(this.currentUser.roleCode, this.news, this.events, [], [], []);
+  }
+
+  private visibleSections(): RoleSection[] {
+    return visibleRoleSections(this.roleData());
   }
 
   private displayName(): string {
@@ -87,6 +93,15 @@ export struct MinePage {
       roleCode: this.currentUser.roleCode,
       sectionKey: section.key,
       title: section.title
+    };
+    router.pushUrl({ url: 'pages/RoleCenterPage', params: params });
+  }
+
+  private openMetric(metric: RoleMetric): void {
+    const params: RoleRouteParams = {
+      roleCode: this.currentUser.roleCode,
+      sectionKey: metric.targetKey,
+      title: metric.label
     };
     router.pushUrl({ url: 'pages/RoleCenterPage', params: params });
   }
@@ -141,6 +156,9 @@ export struct MinePage {
     .padding({ top: 9, bottom: 9 })
     .backgroundColor('#F7F9FC')
     .borderRadius(11)
+    .onClick(() => {
+      this.openMetric(metric);
+    })
   }
 
   @Builder
@@ -202,6 +220,9 @@ export struct MinePage {
           .fontColor(PRIMARY)
       }
       .width('100%')
+      .onClick(() => {
+        this.openSection(section);
+      })
 
       if (section.kind === 'stats') {
         GridRow({ columns: 6, gutter: 6 }) {
@@ -221,7 +242,13 @@ export struct MinePage {
           .padding({ top: 7, bottom: 7 })
       } else {
         ForEach(section.records.slice(0, 2), (record: RoleRecord) => {
-          this.previewRecord(record)
+          Column() {
+            this.previewRecord(record)
+          }
+          .width('100%')
+          .onClick(() => {
+            this.openSection(section);
+          })
         }, (record: RoleRecord) => section.key + '-preview-' + record.key)
       }
     }
@@ -230,18 +257,15 @@ export struct MinePage {
     .backgroundColor(SURFACE)
     .borderRadius(17)
     .border({ width: 1, color: DIVIDER })
-    .onClick(() => {
-      this.openSection(section);
-    })
   }
 
   build() {
     Scroll() {
       Column({ space: 13 }) {
-        Stack({ alignContent: Alignment.BottomStart }) {
+        Stack({ alignContent: Alignment.Center }) {
           Column()
             .width('100%')
-            .height(214)
+            .height(170)
             .linearGradient({ angle: 145, colors: [[NAVY, 0.0], ['#2B426D', 1.0]] })
             .borderRadius({ bottomLeft: 26, bottomRight: 26 })
           Column({ space: 11 }) {
@@ -293,10 +317,10 @@ export struct MinePage {
           }
           .width('100%')
           .alignItems(HorizontalAlign.Start)
-          .padding({ left: 20, right: 20, bottom: 25 })
+          .padding({ left: 20, right: 20, top: 18, bottom: 18 })
         }
         .width('100%')
-        .height(214)
+        .height(170)
 
         Column({ space: 12 }) {
           Row() {
@@ -318,7 +342,7 @@ export struct MinePage {
           .width('100%')
           .padding({ left: 2, right: 2 })
 
-          ForEach(this.roleData().sections, (section: RoleSection) => {
+          ForEach(this.visibleSections(), (section: RoleSection) => {
             this.sectionCard(section)
           }, (section: RoleSection) => this.currentUser.roleCode + '-' + section.key)
         }
@@ -361,7 +385,7 @@ export struct MinePage {
             Text('i').fontSize(14).fontWeight(FontWeight.Bold).fontColor(SUCCESS).width(34).height(34)
               .textAlign(TextAlign.Center).backgroundColor('#E8F7EF').borderRadius(10)
             Text('关于新闻事件通').fontSize(14).fontColor(TEXT_MAIN).layoutWeight(1)
-            Text('v1.5  ›').fontSize(12).fontColor(TEXT_SUB)
+            Text('v1.6  ›').fontSize(12).fontColor(TEXT_SUB)
           }
           .width('100%').padding({ top: 11, bottom: 11 }).onClick(() => {
             router.pushUrl({ url: 'pages/AboutPage' });

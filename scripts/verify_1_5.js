@@ -60,7 +60,7 @@ function verifySources() {
   assert(dataService.includes('findLocalNews'), 'offline detail cache helper missing');
   assert(detail.indexOf('this.item.coverImage') > 0 && detail.indexOf('this.item.contentImage') > detail.indexOf('this.item.coverImage'),
     'detail first image is not coverImage');
-  assert(mine.includes('ForEach(this.roleData().sections'), 'Mine is not rendering role-specific sections');
+  assert(mine.includes('ForEach(this.visibleSections()'), 'Mine is not rendering role-specific sections');
   assert(!mine.includes('MINE_NAV_ITEMS'), 'old identical Mine navigation remains');
   assert(roleCenter.includes("this.roleData.heading") && roleCenter.includes('this.openRecord(record)'),
     'role list page is not backed by role data and clickable records');
@@ -74,6 +74,13 @@ async function verifyRoleCounts() {
   const events = (await fetchJson(apiBase + '/events')).result;
   const editorCount = news.filter(item => item.createBy === 2).length;
   const published = news.filter(item => item.status === 'published').length;
+  const draft = news.filter(item => item.id % 10 === 0).length;
+  const editorPending = news.filter(item => item.id % 10 === 1 || item.id % 10 === 2).length;
+  const editorRejected = news.filter(item => item.id % 10 === 3).length;
+  const editorPublished = news.length - draft - editorPending - editorRejected;
+  const importSuccess = news.filter(item => item.id % 10 <= 6).length;
+  const importDuplicate = news.filter(item => item.id % 10 === 7 || item.id % 10 === 8).length;
+  const importFailed = news.length - importSuccess - importDuplicate;
   const reviewed = news.filter(item => item.reviewerId === 3).length;
   const pending = news.length - reviewed;
   const highEvents = events.filter(item => item.focusLevel === 'high');
@@ -82,10 +89,10 @@ async function verifyRoleCounts() {
   const pinnedNews = news.filter(item => highEvents.some(event => event.id === item.eventId)).length;
   const tracking = events.filter(item => item.status === 'tracking').length;
   const operations = Math.min(6, news.length) + Math.min(4, events.length);
-  console.log(`EDITOR manuscripts=${editorCount},imports=12,published=${published},highPriority=${news.filter(item => item.priority === '高').length}`);
+  console.log(`EDITOR manuscripts=${editorCount},draft=${draft},pending=${editorPending},rejected=${editorRejected},published=${editorPublished},importSuccess=${importSuccess},importFailed=${importFailed},importDuplicate=${importDuplicate}`);
   console.log(`REVIEWER pending=${pending},reviewed=${reviewed},covered=${pending + reviewed}`);
   console.log(`ANALYST follows=${analystNews},pinned=${pinnedNews},highEvents=${highEvents.length},tracking=${tracking}`);
-  console.log(`ADMIN news=${news.length},events=${events.length},published=${published},operations=${operations},roles=5`);
+  console.log(`ADMIN news=${news.length},events=${events.length},published=${published},operations=${operations},accounts=5`);
   console.log(`USER followedCategories=4/5/9, followNews=${news.filter(item => [4, 5, 9].includes(item.categoryId)).length}, recommendations=8`);
   assert(pending + reviewed === news.length, 'reviewer coverage mismatch');
   assert(analystNews > 0 && highEvents.length === 11, 'analyst counts mismatch');

@@ -1,11 +1,13 @@
 import { relationalStore } from '@kit.ArkData';
 import { common } from '@kit.AbilityKit';
+import { ReviewDecision } from '../models/Models';
 import { Logger } from './Logger';
 
 export class LocalStore {
   private static store: relationalStore.RdbStore | undefined = undefined;
   private static favoriteIds: number[] = [];
   private static historyIds: number[] = [];
+  private static reviewDecisions: ReviewDecision[] = [];
 
   static async init(context: common.Context): Promise<void> {
     try {
@@ -18,6 +20,8 @@ export class LocalStore {
         'CREATE TABLE IF NOT EXISTS favorite_news (news_id INTEGER PRIMARY KEY, created_at INTEGER NOT NULL)');
       await LocalStore.store.executeSql(
         'CREATE TABLE IF NOT EXISTS history_news (news_id INTEGER PRIMARY KEY, viewed_at INTEGER NOT NULL)');
+      await LocalStore.store.executeSql(
+        'CREATE TABLE IF NOT EXISTS review_decisions (news_id INTEGER PRIMARY KEY, decision TEXT NOT NULL, reason TEXT NOT NULL, decided_at INTEGER NOT NULL)');
       await LocalStore.loadMemory();
       Logger.info('LocalStore initialized');
     } catch (error) {
@@ -45,6 +49,20 @@ export class LocalStore {
     }
     result.close();
     LocalStore.historyIds = history;
+
+    const decisions: ReviewDecision[] = [];
+    result = await LocalStore.store.querySql(
+      'SELECT news_id, decision, reason, decided_at FROM review_decisions ORDER BY decided_at DESC');
+    while (result.goToNextRow()) {
+      decisions.push({
+        newsId: result.getLong(result.getColumnIndex('news_id')),
+        decision: result.getString(result.getColumnIndex('decision')),
+        reason: result.getString(result.getColumnIndex('reason')),
+        decidedAt: result.getLong(result.getColumnIndex('decided_at'))
+      });
+    }
+    result.close();
+    LocalStore.reviewDecisions = decisions;
   }
 
   static isFavorite(newsId: number): boolean {
@@ -128,5 +146,39 @@ export class LocalStore {
 
   static async clearHistory(): Promise<void> {
     await LocalStore.removeHistory(LocalStore.historyIds.slice());
+  }
+
+  static getReviewDecisions(): ReviewDecision[] {
+    const copy: ReviewDecision[] = [];
+    for (let index: number = 0; index < LocalStore.reviewDecisions.length; index++) {
+      const item: ReviewDecision = LocalStore.reviewDecisions[index];
+      copy.push({ newsId: item.newsId, decision: item.decision, reason: item.reason, decidedAt: item.decidedAt });
+    }
+    return copy;
+  }
+
+  static async saveReviewDecision(newsId: number, decision: string, reason: string): Promise<boolean> {
+    const decidedAt: number = Date.now();
+    if (LocalStore.store !== undefined) {
+      try {
+        await LocalStore.store.executeSql(
+          'INSERT OR REPLACE INTO review_decisions (news_id, decision, reason, decided_at) VALUES (?, ?, ?, ?)',
+          [newsId, decision, reason, decidedAt]);
+      } catch (error) {
+        Logger.error('save review decision failed: ' + JSON.stringify(error));
+        return false;
+      }
+    }
+    const existing: ReviewDecision | undefined = LocalStore.reviewDecisions.find((item: ReviewDecision) =>
+      item.newsId === newsId);
+    if (existing !== undefined) {
+      existing.decision = decision;
+      existing.reason = reason;
+      existing.decidedAt = decidedAt;
+    } else {
+      LocalStore.reviewDecisions.push({ newsId: newsId, decision: decision, reason: reason, decidedAt: decidedAt });
+    }
+    AppStorage.setOrCreate('role-revision', decidedAt);
+    return true;
   }
 }

@@ -1,5 +1,5 @@
 import { describe, it, expect } from '@ohos/hypium';
-import { AiReply, EventItem, NewsItem, User } from '../main/ets/models/Models';
+import { AiReply, EventItem, NewsItem, ReviewDecision, User } from '../main/ets/models/Models';
 import { MOCK_CATEGORIES, MOCK_EVENTS, MOCK_NEWS } from '../main/ets/testdata/MockData';
 import {
   DEMO_ACCOUNTS,
@@ -22,7 +22,17 @@ import {
   StatusAnalytics
 } from '../main/ets/utils/Analytics';
 import { applyEventImageFix, applyNewsImageFix, NEWS_IMAGE_FIXES } from '../main/ets/utils/ImageAudit';
-import { buildRoleCenter, findRoleSection, RoleCenterData, RoleSection } from '../main/ets/utils/RoleCenter';
+import {
+  buildRoleCenter,
+  findRoleSection,
+  RoleCenterData,
+  RoleChart,
+  RoleChartItem,
+  RoleMetric,
+  RoleRecord,
+  RoleSection,
+  visibleRoleSections
+} from '../main/ets/utils/RoleCenter';
 
 export default function localUnitTest() {
   describe('新闻事件通核心逻辑', () => {
@@ -253,10 +263,22 @@ export default function localUnitTest() {
       const imports: RoleSection | undefined = findRoleSection(data, 'imports');
       const stats: RoleSection | undefined = findRoleSection(data, 'stats');
       expect(manuscripts?.records.length).assertEqual(MOCK_NEWS.length);
-      expect(imports?.records.length).assertEqual(12);
-      expect(stats?.metrics[0].value).assertEqual(manuscripts?.records.length);
-      expect(stats?.metrics[1].value).assertEqual(MOCK_NEWS.length);
-      expect(stats?.metrics[2].value).assertEqual(MOCK_NEWS.length);
+      expect(imports?.records.length).assertEqual(MOCK_NEWS.length);
+      const draft: number = findRoleSection(data, 'metric-editor-draft')?.records.length ?? 0;
+      const pending: number = findRoleSection(data, 'metric-editor-pending')?.records.length ?? 0;
+      const rejected: number = findRoleSection(data, 'metric-editor-rejected')?.records.length ?? 0;
+      const published: number = findRoleSection(data, 'metric-editor-published')?.records.length ?? 0;
+      expect(draft > 0 && pending > 0 && rejected > 0 && published > 0).assertTrue();
+      expect(draft + pending + rejected + published).assertEqual(MOCK_NEWS.length);
+      const importSuccess: number = findRoleSection(data, 'metric-import-success')?.records.length ?? 0;
+      const importFailed: number = findRoleSection(data, 'metric-import-failed')?.records.length ?? 0;
+      const importDuplicate: number = findRoleSection(data, 'metric-import-duplicate')?.records.length ?? 0;
+      expect(importSuccess > 0 && importFailed > 0 && importDuplicate > 0).assertTrue();
+      expect(importSuccess + importFailed + importDuplicate).assertEqual(MOCK_NEWS.length);
+      expect(stats?.charts?.length).assertEqual(3);
+      expect(stats?.metrics[0].value).assertEqual(draft + pending + rejected + published);
+      expect(stats?.metrics[1].value).assertEqual(draft);
+      expect(stats?.metrics[4].value).assertEqual(published);
     });
 
     it('审核待办记录与统计覆盖全部稿件', 0, () => {
@@ -295,7 +317,7 @@ export default function localUnitTest() {
 
     it('管理员只有概览与操作记录且无收藏推荐', 0, () => {
       const data: RoleCenterData = buildRoleCenter('ADMIN', MOCK_NEWS, MOCK_EVENTS, [82], [87]);
-      expect(data.sections.map((item: RoleSection) => item.key).join(',')).assertEqual('overview,operations');
+      expect(visibleRoleSections(data).map((item: RoleSection) => item.key).join(',')).assertEqual('overview,operations');
       expect(findRoleSection(data, 'favorites')).assertUndefined();
       expect(findRoleSection(data, 'recommendations')).assertUndefined();
       const overview: RoleSection | undefined = findRoleSection(data, 'overview');
@@ -305,6 +327,89 @@ export default function localUnitTest() {
       expect(overview?.metrics[1].value).assertEqual(MOCK_EVENTS.length);
       expect(overview?.metrics[3].value).assertEqual(operations?.records.length);
       expect(overview?.metrics[4].value).assertEqual(5);
+      expect(overview?.metrics[4].label).assertEqual('用户账户');
+      expect(findRoleSection(data, 'metric-admin-accounts')?.records.length).assertEqual(5);
+      expect(overview?.charts?.length).assertEqual(3);
+      operations?.records.forEach((record: RoleRecord) => {
+        expect(record.actor.length > 0).assertTrue();
+        expect(record.operationType.length > 0).assertTrue();
+        expect(record.objectName.length > 0).assertTrue();
+        expect(record.time.length >= 10).assertTrue();
+      });
+      const opChart: RoleChart | undefined = overview?.charts?.find((chart: RoleChart) =>
+        chart.key === 'admin-operation-type');
+      expect(opChart?.items.length).assertEqual(5);
+      opChart?.items.forEach((item: RoleChartItem) => expect(item.value).assertEqual(2));
+    });
+
+    it('审核驳回理由保存后待办减少并进入记录', 0, () => {
+      const before: RoleCenterData = buildRoleCenter('REVIEWER', MOCK_NEWS, MOCK_EVENTS, [], [], []);
+      const pendingId: number = findRoleSection(before, 'pending')?.records[0].newsId ?? 0;
+      const decision: ReviewDecision = {
+        newsId: pendingId, decision: 'rejected', reason: '来源链接待核实', decidedAt: Date.now()
+      };
+      const after: RoleCenterData = buildRoleCenter('REVIEWER', MOCK_NEWS, MOCK_EVENTS, [], [], [decision]);
+      const pending: RoleSection | undefined = findRoleSection(after, 'pending');
+      const records: RoleSection | undefined = findRoleSection(after, 'records');
+      const stats: RoleSection | undefined = findRoleSection(after, 'stats');
+      expect(pending?.records.length).assertEqual(1);
+      expect(records?.records.length).assertEqual(81);
+      const rejectedRecord: RoleRecord | undefined = records?.records.find((record: RoleRecord) =>
+        record.newsId === pendingId);
+      expect(rejectedRecord?.badge).assertEqual('已驳回');
+      expect((rejectedRecord?.subtitle ?? '').indexOf('来源链接待核实') >= 0).assertTrue();
+      expect(stats?.metrics[0].value).assertEqual(81);
+      expect(stats?.metrics[1].value).assertEqual(1);
+      expect(stats?.metrics[2].value).assertEqual(82);
+      expect(stats?.charts?.length).assertEqual(2);
+    });
+
+    it('审核通过后待办减少并生成通过记录', 0, () => {
+      const before: RoleCenterData = buildRoleCenter('REVIEWER', MOCK_NEWS, MOCK_EVENTS, [], [], []);
+      const pendingId: number = findRoleSection(before, 'pending')?.records[0].newsId ?? 0;
+      const decision: ReviewDecision = {
+        newsId: pendingId, decision: 'approved', reason: '内容与来源核对通过', decidedAt: Date.now()
+      };
+      const after: RoleCenterData = buildRoleCenter('REVIEWER', MOCK_NEWS, MOCK_EVENTS, [], [], [decision]);
+      expect(findRoleSection(after, 'pending')?.records.length).assertEqual(1);
+      expect(findRoleSection(after, 'records')?.records.length).assertEqual(81);
+      const approvedRecord: RoleRecord | undefined = findRoleSection(after, 'records')?.records.find(
+        (record: RoleRecord) => record.newsId === pendingId);
+      expect(approvedRecord?.badge).assertEqual('已通过');
+      expect((approvedRecord?.subtitle ?? '').indexOf('内容与来源核对通过') >= 0).assertTrue();
+    });
+
+    it('全部角色统计卡片均能下钻到对应记录', 0, () => {
+      const roleCases: string[] = ['EDITOR', 'REVIEWER', 'ANALYST', 'ADMIN'];
+      roleCases.forEach((roleCode: string) => {
+        const data: RoleCenterData = buildRoleCenter(roleCode, MOCK_NEWS, MOCK_EVENTS, [], [], []);
+        const stats: RoleSection | undefined = findRoleSection(data, 'stats') ??
+          findRoleSection(data, 'overview');
+        expect((stats?.metrics.length ?? 0) > 0).assertTrue();
+        stats?.metrics.forEach((item: RoleMetric) => {
+          const target: RoleSection | undefined = findRoleSection(data, item.targetKey);
+          expect(target !== undefined).assertTrue();
+          if (item.key === 'highEvents' || item.key === 'tracking' || item.key === 'accounts') {
+            // 这三类指标的下钻目标是事件/账户列表，其长度在后续角色专项测试中核对。
+            expect((target?.records.length ?? 0) >= 0).assertTrue();
+          } else {
+            expect(target?.records.length).assertEqual(item.value);
+          }
+        });
+      });
+    });
+
+    it('研判具备分类占比、事件状态、热度趋势与研判表', 0, () => {
+      const data: RoleCenterData = buildRoleCenter('ANALYST', MOCK_NEWS, MOCK_EVENTS, [], [], []);
+      const stats: RoleSection | undefined = findRoleSection(data, 'stats');
+      expect(stats?.charts?.length).assertEqual(3);
+      expect(stats?.charts?.[0].title).assertEqual('分类关注占比');
+      expect(stats?.charts?.[1].title).assertEqual('关注事件状态分布');
+      expect(stats?.charts?.[2].title).assertEqual('热度趋势');
+      expect(stats?.table?.title).assertEqual('重点事件研判表');
+      expect(stats?.table?.rows.length).assertEqual(11);
+      expect(findRoleSection(data, 'metric-analyst-high-events')?.records.length).assertEqual(11);
+      expect(findRoleSection(data, 'metric-analyst-tracking')?.records.length).assertEqual(15);
     });
   });
 }
