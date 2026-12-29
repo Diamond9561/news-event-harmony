@@ -1,4 +1,4 @@
-# 测试与验收记录（1.6）
+# 测试与验收记录（1.7）
 
 测试日期：2026-12-29。测试环境：Windows 11、DevEco Studio 26.0.0.461、HarmonyOS SDK API 26.0.0、Node.js 24。
 
@@ -6,7 +6,7 @@
 
 - 命令：`powershell -ExecutionPolicy Bypass -File scripts\build.ps1`
 - 结果：`BUILD SUCCESSFUL`。
-- 版本：`1.6.0`（versionCode `1006000`）。
+- 版本：`1.7.0`（versionCode `1007000`）。
 - 产物：`entry/build/default/outputs/default/entry-default-unsigned.hap`，并复制到 `releases/NewsEventTong-debug-unsigned.hap`。
 - 资源编译、ArkTS 编译、打包与 PackingCheck 全部通过。未配置签名，因此产物为 unsigned；DevEco Studio 运行时可用自动签名。
 - 编译器仅保留课程指定 API（`router.pushUrl/getParams/back`、全局弹窗等）在 API 26 的弃用提示，没有 ArkTS 编译错误。
@@ -15,7 +15,7 @@
 
 命令：`powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Task test`
 
-结果：**Tests run: 32, Failure: 0, Error: 0, Pass: 32, Ignore: 0**。1.6 原始结果保存在 `reports/unit-test-result-1.6.txt`。
+结果：**Tests run: 35, Failure: 0, Error: 0, Pass: 35, Ignore: 0**。1.7 原始结果保存在 `reports/unit-test-result-1.7.txt`。
 
 | # | 用例 | 覆盖验收点 | 结果 |
 | --- | --- | --- | --- |
@@ -51,6 +51,9 @@
 | 30 | 审核通过后待办减少并生成通过记录 | 通过工作流 | PASS |
 | 31 | 全部角色统计卡片均能下钻到对应记录 | 指标点击下钻 | PASS |
 | 32 | 研判具备分类占比、事件状态、热度趋势与研判表 | 专业化研判统计 | PASS |
+| 33 | 审核记录混排通过驳回待办且意见逐条不同 | 审核混排与独立意见 | PASS |
+| 34 | 稿件与导入列表具备顶部小表和分类状态标签数据 | 编辑/导入筛选数据 | PASS |
+| 35 | 管理员操作记录使用审计日志并具备五类型小表 | 管理员审计日志 | PASS |
 
 ## 2.1 版本 1.1 回归检查
 
@@ -154,6 +157,21 @@ PASS 1.6 all multi-state distributions and dashboard totals are computed from re
 ```
 
 逐条验收见 `docs/RELEASE_1.6_REPORT.md`，角色详情见 `docs/ROLE_CENTER_1.6_REPORT.md`。
+
+## 2.7 版本 1.7 逐条校验
+
+命令：`node scripts\verify_1_7.js`
+
+```text
+PASS 1.7 five light symmetric role headers, mixed reviews, editor/import filters and admin audit timeline structures present
+EDITOR top table pending=19,published=47,draft=9,rejected=7
+IMPORT top table success=60,duplicate=15,failed=7
+REVIEW mixed approved=73,rejected=7,pending=2,total=82
+ADMIN operation types 发布=2,修改=2,审核=2,删除=2,登录=2,total=10
+PASS 1.7 role list counters and tag filter source counts are consistent
+```
+
+逐条报告见 `docs/RELEASE_1.7_REPORT.md`，角色细节见 `docs/ROLE_CENTER_1.7_REPORT.md`。
 
 ## 3. 真实后端集成验证
 

@@ -281,14 +281,14 @@ export default function localUnitTest() {
       expect(stats?.metrics[4].value).assertEqual(published);
     });
 
-    it('审核待办记录与统计覆盖全部稿件', 0, () => {
+    it('审核待办与混排记录统计覆盖全部稿件', 0, () => {
       const data: RoleCenterData = buildRoleCenter('REVIEWER', MOCK_NEWS, MOCK_EVENTS, [], []);
       const pending: RoleSection | undefined = findRoleSection(data, 'pending');
       const records: RoleSection | undefined = findRoleSection(data, 'records');
       const stats: RoleSection | undefined = findRoleSection(data, 'stats');
       expect(pending?.records.length).assertEqual(2);
-      expect(records?.records.length).assertEqual(80);
-      expect((pending?.records.length ?? 0) + (records?.records.length ?? 0)).assertEqual(MOCK_NEWS.length);
+      expect(records?.records.length).assertEqual(MOCK_NEWS.length);
+      expect(records?.records.filter((record: RoleRecord) => record.badge === '待审核').length).assertEqual(2);
       expect(stats?.metrics[2].value).assertEqual(MOCK_NEWS.length);
     });
 
@@ -353,7 +353,7 @@ export default function localUnitTest() {
       const records: RoleSection | undefined = findRoleSection(after, 'records');
       const stats: RoleSection | undefined = findRoleSection(after, 'stats');
       expect(pending?.records.length).assertEqual(1);
-      expect(records?.records.length).assertEqual(81);
+      expect(records?.records.length).assertEqual(82);
       const rejectedRecord: RoleRecord | undefined = records?.records.find((record: RoleRecord) =>
         record.newsId === pendingId);
       expect(rejectedRecord?.badge).assertEqual('已驳回');
@@ -372,7 +372,7 @@ export default function localUnitTest() {
       };
       const after: RoleCenterData = buildRoleCenter('REVIEWER', MOCK_NEWS, MOCK_EVENTS, [], [], [decision]);
       expect(findRoleSection(after, 'pending')?.records.length).assertEqual(1);
-      expect(findRoleSection(after, 'records')?.records.length).assertEqual(81);
+      expect(findRoleSection(after, 'records')?.records.length).assertEqual(82);
       const approvedRecord: RoleRecord | undefined = findRoleSection(after, 'records')?.records.find(
         (record: RoleRecord) => record.newsId === pendingId);
       expect(approvedRecord?.badge).assertEqual('已通过');
@@ -410,6 +410,39 @@ export default function localUnitTest() {
       expect(stats?.table?.rows.length).assertEqual(11);
       expect(findRoleSection(data, 'metric-analyst-high-events')?.records.length).assertEqual(11);
       expect(findRoleSection(data, 'metric-analyst-tracking')?.records.length).assertEqual(15);
+    });
+
+    it('审核记录混排通过驳回待办且意见逐条不同', 0, () => {
+      const data: RoleCenterData = buildRoleCenter('REVIEWER', MOCK_NEWS, MOCK_EVENTS, [], [], []);
+      const records: RoleRecord[] = findRoleSection(data, 'records')?.records ?? [];
+      expect(records.length).assertEqual(MOCK_NEWS.length);
+      const approved: number = records.filter((record: RoleRecord) => record.badge === '已通过').length;
+      const rejected: number = records.filter((record: RoleRecord) => record.badge === '已驳回').length;
+      const pending: number = records.filter((record: RoleRecord) => record.badge === '待审核').length;
+      expect(approved > 0 && rejected > 0 && pending === 2).assertTrue();
+      const opinions: string[] = records.map((record: RoleRecord) => record.subtitle);
+      expect(new Set(opinions).size).assertEqual(records.length);
+    });
+
+    it('稿件与导入列表具备顶部小表和分类状态标签数据', 0, () => {
+      const data: RoleCenterData = buildRoleCenter('EDITOR', MOCK_NEWS, MOCK_EVENTS, [], []);
+      const manuscripts: RoleSection | undefined = findRoleSection(data, 'manuscripts');
+      const imports: RoleSection | undefined = findRoleSection(data, 'imports');
+      expect(manuscripts?.kind).assertEqual('editor-manuscripts');
+      expect(manuscripts?.metrics.map((item: RoleMetric) => item.label).join(',')).assertEqual('待审核,已发布,草稿,已驳回');
+      manuscripts?.records.forEach((record: RoleRecord) => expect(record.categoryName.length > 0).assertTrue());
+      expect(imports?.kind).assertEqual('editor-imports');
+      expect(imports?.metrics.map((item: RoleMetric) => item.label).join(',')).assertEqual('成功,重复,失败');
+      expect(imports?.records.every((record: RoleRecord) =>
+        ['成功', '重复', '失败'].indexOf(record.badge) >= 0)).assertTrue();
+    });
+
+    it('管理员操作记录使用审计日志并具备五类型小表', 0, () => {
+      const data: RoleCenterData = buildRoleCenter('ADMIN', MOCK_NEWS, MOCK_EVENTS, [], []);
+      const operations: RoleSection | undefined = findRoleSection(data, 'operations');
+      expect(operations?.kind).assertEqual('audit-log');
+      expect(operations?.metrics.map((item: RoleMetric) => item.label).join(',')).assertEqual('发布,修改,审核,删除,登录');
+      operations?.metrics.forEach((metric: RoleMetric) => expect(metric.value).assertEqual(2));
     });
   });
 }

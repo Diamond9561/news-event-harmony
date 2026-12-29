@@ -34,6 +34,9 @@ import {
   RoleTableRow
 } from '../utils/RoleCenter';
 
+const IMPORT_FILTERS: string[] = ['全部', '成功', '重复', '失败'];
+const OPERATION_FILTERS: string[] = ['全部', '发布', '修改', '审核', '删除', '登录'];
+
 @CustomDialog
 struct RejectReasonDialog {
   controller?: CustomDialogController;
@@ -109,6 +112,9 @@ struct RoleCenterPage {
   @State section: RoleSection = buildRoleCenter('USER', MOCK_NEWS, MOCK_EVENTS, [], [], []).sections[0];
   @State loading: boolean = true;
   @State rejectNewsTitle: string = '';
+  @State selectedCategory: string = '全部';
+  @State selectedImportStatus: string = '全部';
+  @State selectedOperationType: string = '全部';
   private pageTitle: string = '个人中心';
   private rejectNewsId: number = 0;
   private rejectController: CustomDialogController = new CustomDialogController({
@@ -172,6 +178,9 @@ struct RoleCenterPage {
       this.section = target;
       this.sectionKey = target.key;
       this.pageTitle = metric.label;
+      this.selectedCategory = '全部';
+      this.selectedImportStatus = '全部';
+      this.selectedOperationType = '全部';
     }
   }
 
@@ -227,6 +236,215 @@ struct RoleCenterPage {
 
   private displayTime(time: string): string {
     return time.length >= 10 ? formatDate(time) : time;
+  }
+
+  private visibleRecords(): RoleRecord[] {
+    if (this.section.kind === 'editor-manuscripts' && this.selectedCategory !== '全部') {
+      return this.section.records.filter((record: RoleRecord) => record.categoryName === this.selectedCategory);
+    }
+    if (this.section.kind === 'editor-imports' && this.selectedImportStatus !== '全部') {
+      return this.section.records.filter((record: RoleRecord) => record.badge === this.selectedImportStatus);
+    }
+    if (this.section.kind === 'audit-log' && this.selectedOperationType !== '全部') {
+      return this.section.records.filter((record: RoleRecord) =>
+        record.operationType === this.selectedOperationType);
+    }
+    return this.section.records;
+  }
+
+  private editorCategories(): string[] {
+    const categories: string[] = ['全部'];
+    for (let index: number = 0; index < this.section.records.length; index++) {
+      const name: string = this.section.records[index].categoryName;
+      if (name.length > 0 && categories.indexOf(name) < 0) {
+        categories.push(name);
+      }
+    }
+    return categories;
+  }
+
+  @Builder
+  miniMetric(metric: RoleMetric) {
+    Column({ space: 3 }) {
+      Text(metric.value.toString())
+        .fontSize(20)
+        .fontWeight(FontWeight.Bold)
+        .fontColor(metric.color)
+      Text(metric.label)
+        .fontSize(10)
+        .fontColor(TEXT_SUB)
+        .maxLines(1)
+    }
+    .layoutWeight(1)
+    .padding({ top: 9, bottom: 9 })
+    .backgroundColor('#F7F9FC')
+    .borderRadius(10)
+    .onClick(() => {
+      if (this.section.kind === 'audit-log') {
+        this.selectedOperationType = metric.label;
+      } else {
+        this.openMetric(metric);
+      }
+    })
+  }
+
+  @Builder
+  filterChip(label: string, active: boolean, action: () => void) {
+    Text(label)
+      .fontSize(12)
+      .fontWeight(active ? FontWeight.Bold : FontWeight.Regular)
+      .fontColor(active ? '#FFFFFF' : TEXT_SUB)
+      .backgroundColor(active ? PRIMARY : '#EEF1F6')
+      .padding({ left: 11, right: 11, top: 6, bottom: 6 })
+      .borderRadius(10)
+      .margin({ right: 7 })
+      .onClick(() => {
+        action();
+      })
+  }
+
+  @Builder
+  manuscriptFilterBar() {
+    Column({ space: 8 }) {
+      Row({ space: 6 }) {
+        ForEach(this.section.metrics, (metric: RoleMetric) => {
+          this.miniMetric(metric)
+        }, (metric: RoleMetric) => 'manuscript-mini-' + metric.key)
+      }
+      .width('100%')
+      Scroll() {
+        Row() {
+          ForEach(this.editorCategories(), (category: string) => {
+            this.filterChip(category, this.selectedCategory === category, () => {
+              this.selectedCategory = category;
+            })
+          }, (category: string) => 'manuscript-category-' + category)
+        }
+      }
+      .scrollable(ScrollDirection.Horizontal)
+      .scrollBar(BarState.Off)
+      .width('100%')
+    }
+    .width('100%')
+  }
+
+  @Builder
+  importFilterBar() {
+    Column({ space: 8 }) {
+      Row({ space: 6 }) {
+        ForEach(this.section.metrics, (metric: RoleMetric) => {
+          this.miniMetric(metric)
+        }, (metric: RoleMetric) => 'import-mini-' + metric.key)
+      }
+      .width('100%')
+      Scroll() {
+        Row() {
+          ForEach(IMPORT_FILTERS, (status: string) => {
+            this.filterChip(status, this.selectedImportStatus === status, () => {
+              this.selectedImportStatus = status;
+            })
+          }, (status: string) => 'import-filter-' + status)
+        }
+      }
+      .scrollable(ScrollDirection.Horizontal)
+      .scrollBar(BarState.Off)
+      .width('100%')
+    }
+    .width('100%')
+  }
+
+  @Builder
+  auditFilterBar() {
+    Column({ space: 8 }) {
+      Row({ space: 5 }) {
+        ForEach(this.section.metrics, (metric: RoleMetric) => {
+          this.miniMetric(metric)
+        }, (metric: RoleMetric) => 'audit-mini-' + metric.key)
+      }
+      .width('100%')
+      Scroll() {
+        Row() {
+          ForEach(OPERATION_FILTERS, (type: string) => {
+            this.filterChip(type, this.selectedOperationType === type, () => {
+              this.selectedOperationType = type;
+            })
+          }, (type: string) => 'operation-filter-' + type)
+        }
+      }
+      .scrollable(ScrollDirection.Horizontal)
+      .scrollBar(BarState.Off)
+      .width('100%')
+    }
+    .width('100%')
+  }
+
+  @Builder
+  auditLogRow(record: RoleRecord) {
+    Row({ space: 10 }) {
+      Column() {
+        Row()
+          .width(14)
+          .height(14)
+          .backgroundColor(record.badgeColor)
+          .borderRadius(7)
+          .margin({ top: 5 })
+        Divider()
+          .vertical(true)
+          .strokeWidth(2)
+          .height(94)
+          .color('#DDE3EC')
+          .margin({ top: 4 })
+      }
+      .width(16)
+      .alignItems(HorizontalAlign.Center)
+
+      Column({ space: 6 }) {
+        Row({ space: 7 }) {
+          Text(record.operationType)
+            .fontSize(11)
+            .fontWeight(FontWeight.Bold)
+            .fontColor('#FFFFFF')
+            .backgroundColor(record.badgeColor)
+            .padding({ left: 8, right: 8, top: 3, bottom: 3 })
+            .borderRadius(7)
+          Text(this.displayTime(record.time))
+            .fontSize(10)
+            .fontColor(TEXT_LIGHT)
+            .layoutWeight(1)
+          if (record.newsId > 0) {
+            Text('查看对象  ›').fontSize(10).fontColor(PRIMARY)
+          }
+        }
+        .width('100%')
+        Text(record.objectName)
+          .fontSize(14)
+          .fontWeight(FontWeight.Bold)
+          .fontColor(TEXT_MAIN)
+          .lineHeight(20)
+          .maxLines(2)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+          .width('100%')
+        Text('操作人：' + record.actor)
+          .fontSize(11)
+          .fontColor(TEXT_SUB)
+          .width('100%')
+        Text('审计编号：' + record.key)
+          .fontSize(9)
+          .fontColor(TEXT_LIGHT)
+          .width('100%')
+      }
+      .alignItems(HorizontalAlign.Start)
+      .layoutWeight(1)
+      .padding(12)
+      .backgroundColor(SURFACE)
+      .borderRadius(12)
+      .border({ width: { left: 3, top: 1, right: 1, bottom: 1 }, color: record.badgeColor })
+      .onClick(() => {
+        this.openRecord(record);
+      })
+    }
+    .width('100%')
+    .alignItems(VerticalAlign.Top)
   }
 
   @Builder
@@ -446,7 +664,7 @@ struct RoleCenterPage {
       PageHeader({
         title: this.pageTitle,
         subtitle: this.roleData.heading,
-        badgeText: this.section.records.length.toString() + ' 条',
+        badgeText: this.visibleRecords().length.toString() + ' 条',
         badgeColor: PRIMARY,
         badgeBackground: PRIMARY_SOFT
       })
@@ -463,6 +681,28 @@ struct RoleCenterPage {
             Text(this.section.subtitle).fontSize(12).fontColor(TEXT_SUB).lineHeight(19).width('100%')
           }
           .width('100%')
+
+          if (this.section.kind === 'editor-manuscripts') {
+            this.manuscriptFilterBar()
+          } else if (this.section.kind === 'editor-imports') {
+            this.importFilterBar()
+          } else if (this.section.kind === 'audit-log') {
+            Row({ space: 7 }) {
+              Text('AUDIT LOG')
+                .fontSize(10)
+                .fontWeight(FontWeight.Bold)
+                .fontColor('#FFFFFF')
+                .backgroundColor('#4B6584')
+                .padding({ left: 8, right: 8, top: 4, bottom: 4 })
+                .borderRadius(7)
+              Text('管理员审计日志 · 按时间与操作类型记录')
+                .fontSize(11)
+                .fontColor(TEXT_SUB)
+            }
+            .width('100%')
+            .padding({ top: 2 })
+            this.auditFilterBar()
+          }
 
           if (this.section.kind === 'stats') {
             Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.SpaceBetween }) {
@@ -483,15 +723,21 @@ struct RoleCenterPage {
               .fontSize(13).fontWeight(FontWeight.Bold).fontColor(TEXT_MAIN).width('100%').padding({ top: 5 })
           }
 
-          if (this.section.records.length === 0) {
+          if (this.visibleRecords().length === 0) {
             Column({ space: 10 }) {
               Text('暂无记录').fontSize(19).fontWeight(FontWeight.Bold).fontColor(TEXT_MAIN)
-              Text(this.section.emptyText).fontSize(13).fontColor(TEXT_SUB).lineHeight(20)
+              Text(this.section.kind === 'editor-manuscripts' || this.section.kind === 'editor-imports' ||
+                this.section.kind === 'audit-log' ? '当前筛选条件下没有记录，请切换标签。' : this.section.emptyText)
+                .fontSize(13).fontColor(TEXT_SUB).lineHeight(20)
                 .textAlign(TextAlign.Center).width('82%')
             }
             .width('100%').padding({ top: 65, bottom: 65 })
+          } else if (this.section.kind === 'audit-log') {
+            ForEach(this.visibleRecords(), (record: RoleRecord) => {
+              this.auditLogRow(record)
+            }, (record: RoleRecord) => 'audit-' + record.key)
           } else {
-            ForEach(this.section.records, (record: RoleRecord) => {
+            ForEach(this.visibleRecords(), (record: RoleRecord) => {
               this.recordCard(record)
             }, (record: RoleRecord) => this.section.key + '-' + record.key)
           }

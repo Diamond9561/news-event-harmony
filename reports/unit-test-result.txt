@@ -49,7 +49,7 @@ test=普通用户个人中心包含历史关注收藏与推荐
 result=Success
 test=编辑稿件导入与采编统计口径一致
 result=Success
-test=审核待办记录与统计覆盖全部稿件
+test=审核待办与混排记录统计覆盖全部稿件
 result=Success
 test=研判关注以红心置顶且统计真实事件数
 result=Success
@@ -63,4 +63,10 @@ test=全部角色统计卡片均能下钻到对应记录
 result=Success
 test=研判具备分类占比、事件状态、热度趋势与研判表
 result=Success
-Tests run: 32, Failure: 0, Error: 0, Pass: 32, Ignore: 0
+test=审核记录混排通过驳回待办且意见逐条不同
+result=Success
+test=稿件与导入列表具备顶部小表和分类状态标签数据
+result=Success
+test=管理员操作记录使用审计日志并具备五类型小表
+result=Success
+Tests run: 35, Failure: 0, Error: 0, Pass: 35, Ignore: 0

@@ -23,6 +23,7 @@ export interface RoleRecord {
   actor: string;
   operationType: string;
   objectName: string;
+  categoryName: string;
 }
 
 export interface RoleChartItem {
@@ -90,14 +91,17 @@ function baseRecord(key: string, newsId: number, eventId: number, title: string,
     pinned: pinned,
     actor: '',
     operationType: '',
-    objectName: title
+    objectName: title,
+    categoryName: ''
   };
 }
 
 function newsRecord(item: NewsItem, keyPrefix: string, subtitle: string, badge: string,
   badgeColor: string = PRIMARY, pinned: boolean = false): RoleRecord {
-  return baseRecord(keyPrefix + '-' + item.id.toString(), item.id, 0, item.title, subtitle,
+  const record: RoleRecord = baseRecord(keyPrefix + '-' + item.id.toString(), item.id, 0, item.title, subtitle,
     item.submitTime !== undefined ? item.submitTime : item.publishTime, badge, badgeColor, pinned);
+  record.categoryName = item.categoryName;
+  return record;
 }
 
 function eventRecord(item: EventItem, keyPrefix: string, badge: string = '事件更新'): RoleRecord {
@@ -331,10 +335,17 @@ function buildEditor(news: NewsItem[]): RoleCenterData {
   return {
     roleCode: 'EDITOR', heading: '编辑工作台', description: '稿件状态、导入结果与采编统计由同一批记录计算',
     sections: [
-      section('manuscripts', '我的稿件', '草稿、待审核、已驳回与已发布', 'news', manuscriptRecords,
-        [metric('manuscripts', '稿件总数', manuscriptRecords.length, BLUE, 'manuscripts')], '当前没有稿件。'),
-      section('imports', '我的导入记录', '成功、失败、重复三种导入结果', 'news', importRecords,
-        [metric('imports', '导入记录', importRecords.length, PRIMARY, 'imports')], '暂无导入记录。'),
+      section('manuscripts', '我的稿件', '顶部查看状态统计，按分类标签筛选稿件', 'editor-manuscripts', manuscriptRecords,
+        [metric('pending', '待审核', pendingRecords.length, WARNING, 'metric-editor-pending'),
+          metric('published', '已发布', publishedRecords.length, SUCCESS, 'metric-editor-published'),
+          metric('draft', '草稿', draftRecords.length, '#768397', 'metric-editor-draft'),
+          metric('rejected', '已驳回', rejectedRecords.length, PRIMARY, 'metric-editor-rejected')],
+        '当前没有稿件。'),
+      section('imports', '我的导入记录', '顶部查看导入结果，按成功/重复/失败标签筛选', 'editor-imports', importRecords,
+        [metric('success', '成功', importSuccessRecords.length, SUCCESS, 'metric-import-success'),
+          metric('duplicate', '重复', importDuplicateRecords.length, WARNING, 'metric-import-duplicate'),
+          metric('failed', '失败', importFailedRecords.length, PRIMARY, 'metric-import-failed')],
+        '暂无导入记录。'),
       section('stats', '个人采编统计', '点击任意数字卡查看对应稿件或导入记录', 'stats', manuscriptRecords,
         metrics, '暂无采编数据。', [statusChart, importChart, categoryChart]),
       section('metric-editor-draft', '草稿稿件', '当前仍处于草稿状态的稿件', 'news', draftRecords,
@@ -359,33 +370,66 @@ function decisionFor(decisions: ReviewDecision[], newsId: number): ReviewDecisio
   return decisions.find((item: ReviewDecision) => item.newsId === newsId);
 }
 
+function uniqueApprovalOpinion(item: NewsItem): string {
+  const variants: string[] = [
+    '已核对' + item.sourceName + '来源，' + item.categoryName + '稿件字段完整，同意发布',
+    '标题与正文口径一致，配图署名清楚，通过' + item.sourceName + '稿件',
+    '事件关联与标签匹配，未见事实冲突，审核通过',
+    '摘要、要点与正文数据一致，符合' + item.categoryName + '栏目要求',
+    '来源链接与发布时间可追溯，图片说明完整，准予发布',
+    '正文结构完整，关键数字均有出处，审核意见为通过'
+  ];
+  return variants[item.id % variants.length] + '（审阅 #' + item.id.toString() + '）';
+}
+
+function uniqueRejectOpinion(item: NewsItem): string {
+  const variants: string[] = [
+    '来源链接需补充原始通报，暂驳回修改',
+    '标题中的统计口径与正文不一致，请核对后重提',
+    '配图说明与当前正文场景不完全一致，请更换或补充说明',
+    '关键数据缺少发布时间与统计范围，需补充来源',
+    '正文引用的机构名称未统一，请核对规范表述',
+    '摘要结论超出正文证据范围，请收敛表述后重提'
+  ];
+  return variants[item.id % variants.length] + '（审阅 #' + item.id.toString() + '）';
+}
+
 function buildReviewer(news: NewsItem[], decisions: ReviewDecision[]): RoleCenterData {
-  const pendingItems: NewsItem[] = news.filter((item: NewsItem) =>
-    item.reviewerId !== 3 && decisionFor(decisions, item.id) === undefined);
-  const initialReviewed: NewsItem[] = news.filter((item: NewsItem) => item.reviewerId === 3);
-  const decidedItems: NewsItem[] = news.filter((item: NewsItem) => decisionFor(decisions, item.id) !== undefined);
-  const pendingRecords: RoleRecord[] = pendingItems.map((item: NewsItem) =>
-    newsRecord(item, 'reviewer-pending', '待审核 · ' + item.categoryName + ' · ' + item.sourceName, '待审核', WARNING));
-  const reviewRecords: RoleRecord[] = [];
-  for (let index: number = 0; index < initialReviewed.length; index++) {
-    const item: NewsItem = initialReviewed[index];
-    reviewRecords.push(newsRecord(item, 'reviewer-approved', '审核意见：来源、正文与图片核对通过', '已通过', SUCCESS));
-  }
-  let approvedCount: number = initialReviewed.length;
+  const mixedRecords: RoleRecord[] = [];
+  const pendingRecords: RoleRecord[] = [];
+  const reviewedRecords: RoleRecord[] = [];
+  let approvedCount: number = 0;
   let rejectedCount: number = 0;
-  for (let index: number = 0; index < decidedItems.length; index++) {
-    const item: NewsItem = decidedItems[index];
+  for (let index: number = 0; index < news.length; index++) {
+    const item: NewsItem = news[index];
     const decision: ReviewDecision | undefined = decisionFor(decisions, item.id);
+    let record: RoleRecord;
     if (decision !== undefined && decision.decision === 'rejected') {
       rejectedCount++;
-      reviewRecords.push(newsRecord(item, 'reviewer-rejected', '驳回理由：' + decision.reason, '已驳回', PRIMARY));
+      record = newsRecord(item, 'reviewer-rejected', '驳回理由：' + decision.reason, '已驳回', PRIMARY);
+      reviewedRecords.push(record);
     } else if (decision !== undefined) {
       approvedCount++;
-      const reason: string = decision.reason.length > 0 ? decision.reason : '审核通过，无补充意见';
-      reviewRecords.push(newsRecord(item, 'reviewer-approved', '审核意见：' + reason, '已通过', SUCCESS));
+      const reason: string = decision.reason.length > 0 ? decision.reason : uniqueApprovalOpinion(item);
+      record = newsRecord(item, 'reviewer-approved', '审核意见：' + reason, '已通过', SUCCESS);
+      reviewedRecords.push(record);
+    } else if (item.reviewerId !== 3) {
+      record = newsRecord(item, 'reviewer-pending',
+        '待审核：尚未提交审核意见（审阅 #' + item.id.toString() + '）', '待审核', WARNING);
+      pendingRecords.push(record);
+    } else if (item.id % 9 === 0) {
+      rejectedCount++;
+      record = newsRecord(item, 'reviewer-rejected',
+        '驳回理由：' + uniqueRejectOpinion(item), '已驳回', PRIMARY);
+      reviewedRecords.push(record);
+    } else {
+      approvedCount++;
+      record = newsRecord(item, 'reviewer-approved',
+        '审核意见：' + uniqueApprovalOpinion(item), '已通过', SUCCESS);
+      reviewedRecords.push(record);
     }
+    mixedRecords.push(record);
   }
-  const coverageRecords: RoleRecord[] = reviewRecords.concat(pendingRecords);
   const summaryChart: RoleChart = {
     key: 'review-result', title: '审核结果分布', subtitle: '通过、驳回与当前待审核',
     items: [chartItem('已通过', approvedCount, SUCCESS), chartItem('已驳回', rejectedCount, PRIMARY),
@@ -395,21 +439,23 @@ function buildReviewer(news: NewsItem[], decisions: ReviewDecision[]): RoleCente
     key: 'review-category', title: '审核覆盖分类', subtitle: '全部稿件按分类分布', items: categoryCounts(news).slice(1)
   };
   const metrics: RoleMetric[] = [
-    metric('reviewed', '已审核', reviewRecords.length, SUCCESS, 'records'),
+    metric('reviewed', '已审核', reviewedRecords.length, SUCCESS, 'metric-review-reviewed'),
     metric('pending', '待审核', pendingRecords.length, WARNING, 'pending'),
-    metric('covered', '覆盖稿件', coverageRecords.length, BLUE, 'metric-review-covered')
+    metric('covered', '覆盖稿件', mixedRecords.length, BLUE, 'metric-review-covered')
   ];
   return {
     roleCode: 'REVIEWER', heading: '审核工作台', description: '待办可真实通过或填写理由驳回，决定写入本地数据库',
     sections: [
       section('pending', '我的待办', '点击新闻可阅读，使用通过/驳回按钮提交审核', 'review-pending', pendingRecords,
         [metric('pending', '待审核', pendingRecords.length, WARNING, 'pending')], '当前没有待审核稿件。'),
-      section('records', '我的审核记录', '包含通过和带理由的驳回记录', 'news', reviewRecords,
-        [metric('records', '审核记录', reviewRecords.length, SUCCESS, 'records')], '暂无审核记录。'),
-      section('stats', '审核统计', '点击数字卡查看对应稿件明细', 'stats', reviewRecords, metrics,
+      section('records', '我的审核记录', '通过、驳回、待办混排，每条意见独立', 'review-mixed', mixedRecords,
+        [metric('records', '审核记录', mixedRecords.length, SUCCESS, 'records')], '暂无审核记录。'),
+      section('stats', '审核统计', '点击数字卡查看对应稿件明细', 'stats', reviewedRecords, metrics,
         '暂无审核数据。', [summaryChart, categoryChart], undefined),
-      section('metric-review-covered', '覆盖稿件明细', '已审核记录与当前待审核稿件', 'news', coverageRecords,
-        [metric('covered', '覆盖稿件', coverageRecords.length, BLUE, 'metric-review-covered')], '暂无覆盖稿件。')
+      section('metric-review-reviewed', '已审核明细', '已通过和已驳回的审核记录', 'news', reviewedRecords,
+        [metric('reviewed', '已审核', reviewedRecords.length, SUCCESS, 'metric-review-reviewed')], '暂无已审核记录。'),
+      section('metric-review-covered', '覆盖稿件明细', '全部稿件的通过、驳回与待办状态', 'review-mixed', mixedRecords,
+        [metric('covered', '覆盖稿件', mixedRecords.length, BLUE, 'metric-review-covered')], '暂无覆盖稿件。')
     ]
   };
 }
@@ -573,8 +619,13 @@ function buildAdmin(news: NewsItem[], events: EventItem[]): RoleCenterData {
     sections: [
       section('overview', '管理概览', '点击数字卡查看新闻、事件、发布、操作或账户明细', 'stats', operationRecords,
         metrics, '暂无管理数据。', [categoryChart, statusChart, operationChart]),
-      section('operations', '我的操作记录', '记录操作人、时间、操作类型和对象', 'records', operationRecords,
-        [metric('operations', '操作记录', operationRecords.length, WARNING, 'operations')], '暂无操作记录。'),
+      section('operations', '我的操作记录', '审计日志：操作人、时间、操作类型与对象', 'audit-log', operationRecords,
+        [metric('发布', '发布', operationChartItems[0].value, '#159957', 'operations'),
+          metric('修改', '修改', operationChartItems[1].value, BLUE, 'operations'),
+          metric('审核', '审核', operationChartItems[2].value, WARNING, 'operations'),
+          metric('删除', '删除', operationChartItems[3].value, PRIMARY, 'operations'),
+          metric('登录', '登录', operationChartItems[4].value, '#7C5CE6', 'operations')],
+        '暂无操作记录。'),
       section('metric-admin-news', '新闻总量明细', '全部已入库新闻', 'news', newsRecords,
         [metric('news', '新闻总量', newsRecords.length, BLUE, 'metric-admin-news')], '暂无新闻。'),
       section('metric-admin-events', '事件总量明细', '全部追踪事件', 'records', eventRecords,

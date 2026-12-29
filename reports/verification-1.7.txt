@@ -1,0 +1,6 @@
+PASS 1.7 five light symmetric role headers, mixed reviews, editor/import filters and admin audit timeline structures present
+EDITOR top table pending=19,published=47,draft=9,rejected=7
+IMPORT top table success=60,duplicate=15,failed=7
+REVIEW mixed approved=73,rejected=7,pending=2,total=82
+ADMIN operation types 发布=2,修改=2,审核=2,删除=2,登录=2,total=10
+PASS 1.7 role list counters and tag filter source counts are consistent

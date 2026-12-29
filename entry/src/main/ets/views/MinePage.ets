@@ -2,7 +2,6 @@ import { router, promptAction } from '@kit.ArkUI';
 import {
   BLUE,
   DIVIDER,
-  NAVY,
   PAGE_BG,
   PRIMARY,
   PRIMARY_SOFT,
@@ -82,6 +81,38 @@ export struct MinePage {
   private initials(): string {
     const name: string = this.displayName();
     return name.length > 0 ? name.substring(0, 1) : '读';
+  }
+
+  private headerBackground(): string {
+    if (this.currentUser.roleCode === 'EDITOR') {
+      return '#EAF8EF';
+    }
+    if (this.currentUser.roleCode === 'REVIEWER') {
+      return '#FFF4E3';
+    }
+    if (this.currentUser.roleCode === 'ANALYST') {
+      return '#F2ECFF';
+    }
+    if (this.currentUser.roleCode === 'ADMIN') {
+      return '#EDF3F8';
+    }
+    return '#EAF3FF';
+  }
+
+  private headerAccent(): string {
+    if (this.currentUser.roleCode === 'EDITOR') {
+      return '#159957';
+    }
+    if (this.currentUser.roleCode === 'REVIEWER') {
+      return '#D97706';
+    }
+    if (this.currentUser.roleCode === 'ANALYST') {
+      return '#7C5CE6';
+    }
+    if (this.currentUser.roleCode === 'ADMIN') {
+      return '#4B6584';
+    }
+    return '#246BFD';
   }
 
   private openSection(section: RoleSection): void {
@@ -266,8 +297,9 @@ export struct MinePage {
           Column()
             .width('100%')
             .height(170)
-            .linearGradient({ angle: 145, colors: [[NAVY, 0.0], ['#2B426D', 1.0]] })
-            .borderRadius({ bottomLeft: 26, bottomRight: 26 })
+            .backgroundColor(this.headerBackground())
+            .borderRadius(22)
+            .border({ width: 1, color: this.headerAccent() })
           Column({ space: 11 }) {
             Row({ space: 13 }) {
               if (this.currentUser.avatar !== undefined && this.currentUser.avatar.length > 0 && !this.avatarFailed) {
@@ -287,25 +319,25 @@ export struct MinePage {
                   .width(64)
                   .height(64)
                   .textAlign(TextAlign.Center)
-                  .backgroundColor(PRIMARY)
+                  .backgroundColor(this.headerAccent())
                   .borderRadius(20)
               }
               Column({ space: 5 }) {
                 Text(this.displayName())
                   .fontSize(23)
                   .fontWeight(FontWeight.Bold)
-                  .fontColor('#FFFFFF')
+                  .fontColor('#14213D')
                 Row({ space: 7 }) {
                   Text(roleName(this.currentUser.roleCode))
                     .fontSize(11)
                     .fontWeight(FontWeight.Bold)
-                    .fontColor(NAVY)
-                    .backgroundColor('#FFFFFF')
+                    .fontColor(this.headerAccent())
+                    .backgroundColor('#FFFFFFCC')
                     .padding({ left: 9, right: 9, top: 3, bottom: 3 })
                     .borderRadius(9)
                   Text('@' + this.currentUser.username)
                     .fontSize(11)
-                    .fontColor('#FFFFFFB8')
+                    .fontColor('#42526A')
                 }
               }
               .alignItems(HorizontalAlign.Start)
@@ -313,7 +345,7 @@ export struct MinePage {
             .width('100%')
             Text(this.roleData().description)
               .fontSize(12)
-              .fontColor('#FFFFFFC7')
+              .fontColor('#344763')
           }
           .width('100%')
           .alignItems(HorizontalAlign.Start)
@@ -385,7 +417,7 @@ export struct MinePage {
             Text('i').fontSize(14).fontWeight(FontWeight.Bold).fontColor(SUCCESS).width(34).height(34)
               .textAlign(TextAlign.Center).backgroundColor('#E8F7EF').borderRadius(10)
             Text('关于新闻事件通').fontSize(14).fontColor(TEXT_MAIN).layoutWeight(1)
-            Text('v1.6  ›').fontSize(12).fontColor(TEXT_SUB)
+            Text('v1.7  ›').fontSize(12).fontColor(TEXT_SUB)
           }
           .width('100%').padding({ top: 11, bottom: 11 }).onClick(() => {
             router.pushUrl({ url: 'pages/AboutPage' });

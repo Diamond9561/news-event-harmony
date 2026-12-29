@@ -61,7 +61,11 @@ async function verifyCounts() {
   assert(imports.success + imports.failed + imports.duplicate === news.length, 'import state total mismatch');
   const reviewed = news.filter(item => item.reviewerId === 3).length;
   const pending = news.length - reviewed;
+  const baselineRejected = news.filter(item => item.reviewerId === 3 && item.id % 9 === 0).length;
+  const baselineApproved = reviewed - baselineRejected;
   assert(reviewed === 80 && pending === 2, 'initial reviewer counts changed');
+  assert(baselineApproved > 0 && baselineRejected > 0 && baselineApproved + baselineRejected + pending === news.length,
+    'mixed review totals mismatch');
   const highEvents = events.filter(item => item.focusLevel === 'high').length;
   const tracking = events.filter(item => item.status === 'tracking').length;
   const followed = events.filter(item => item.focusLevel === 'high' || item.focusLevel === 'watch');
@@ -70,7 +74,7 @@ async function verifyCounts() {
   assert(followedNews === 72 && highEvents === 11 && tracking === 15, 'analyst counts mismatch');
   console.log(`EDITOR states draft=${states.draft},pending=${states.pending},rejected=${states.rejected},published=${states.published}`);
   console.log(`IMPORT success=${imports.success},failed=${imports.failed},duplicate=${imports.duplicate}`);
-  console.log(`REVIEW initial approved=${reviewed},pending=${pending}; after one rejection approved=${reviewed},rejected=1,pending=${pending - 1},covered=${news.length}`);
+  console.log(`REVIEW baseline approved=${baselineApproved},rejected=${baselineRejected},pending=${pending}; after one rejection approved=${baselineApproved},rejected=${baselineRejected + 1},pending=${pending - 1},covered=${news.length}`);
   console.log(`ANALYST follows=${followedNews},pinned=${pinnedNews},highEvents=${highEvents},tracking=${tracking}`);
   console.log(`ADMIN news=${news.length},events=${events.length},accounts=5,operations=10 (each type=2)`);
   console.log('PASS 1.6 all multi-state distributions and dashboard totals are computed from real records');
