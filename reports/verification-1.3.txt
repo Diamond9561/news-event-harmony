@@ -1,4 +1,4 @@
-PASS 1.3 arrows use translucent background, 12px side inset and top=81 in a 196px carousel (vertical center)
+PASS arrow regression uses 30% translucent background, 32px side inset and top=81 in a 196px carousel
 PASS 1.3 AI tab is removed; data page has four API-backed charts, animated bars, offline fallback and clickable Top10
 liveNews=82
 liveCategories=新闻资讯:82,时政:4,外交:4,国际:16,经济:14,科技:10,社会:11,文化:8,体育:8,生态:7

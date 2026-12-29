@@ -1,4 +1,4 @@
-# 测试与验收记录（1.3）
+# 测试与验收记录（1.4）
 
 测试日期：2026-12-29。测试环境：Windows 11、DevEco Studio 26.0.0.461、HarmonyOS SDK API 26.0.0、Node.js 24。
 
@@ -6,7 +6,7 @@
 
 - 命令：`powershell -ExecutionPolicy Bypass -File scripts\build.ps1`
 - 结果：`BUILD SUCCESSFUL`。
-- 版本：`1.3.0`（versionCode `1003000`）。
+- 版本：`1.4.0`（versionCode `1004000`）。
 - 产物：`entry/build/default/outputs/default/entry-default-unsigned.hap`，并复制到 `releases/NewsEventTong-debug-unsigned.hap`。
 - 资源编译、ArkTS 编译、打包与 PackingCheck 全部通过。未配置签名，因此产物为 unsigned；DevEco Studio 运行时可用自动签名。
 - 编译器仅保留课程指定 API（`router.pushUrl/getParams/back`、全局弹窗等）在 API 26 的弃用提示，没有 ArkTS 编译错误。
@@ -15,7 +15,7 @@
 
 命令：`powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Task test`
 
-结果：**Tests run: 22, Failure: 0, Error: 0, Pass: 22, Ignore: 0**。1.3 原始结果保存在 `reports/unit-test-result-1.3.txt`。
+结果：**Tests run: 22, Failure: 0, Error: 0, Pass: 22, Ignore: 0**。1.4 原始结果保存在 `reports/unit-test-result-1.4.txt`。
 
 | # | 用例 | 覆盖验收点 | 结果 |
 | --- | --- | --- | --- |
@@ -96,6 +96,19 @@ PASS 1.3 live backend numbers satisfy category, status, region and Top10 invaria
 ```
 
 详细修改与复验见 `docs/RELEASE_1.3_REPORT.md`，原始输出见 `reports/verification-1.3.txt`。
+
+## 2.4 版本 1.4 专项检查
+
+命令：`node scripts\verify_1_4.js`
+
+```text
+PASS 1.4 left circle bounds=[32,66] inside image starting at 16
+PASS 1.4 circle centerY=98, card centerY=98
+PASS 1.4 circle alpha=0.302 (30.2%), more transparent than 1.3
+PASS 1.4 arrow glyphs use full-size centered stacks with baseline optical correction and keep click actions
+```
+
+详细修改与复验见 `docs/RELEASE_1.4_REPORT.md`，原始输出见 `reports/verification-1.4.txt`。
 
 ## 3. 真实后端集成验证
 

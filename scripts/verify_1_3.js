@@ -11,18 +11,18 @@ function assert(condition, message) {
 
 function verifyArrowStyleAndPosition() {
   const home = read('views/HomePage.ets');
-  assert(home.includes("backgroundColor('#8014213D')"), 'arrow semi-transparent background missing');
-  assert(!home.includes("backgroundColor('#D914213D')"), 'old opaque arrow background remains');
-  assert(home.includes('.margin({ left: 12, top: 81 })') && home.includes('.margin({ right: 12, top: 81 })'),
+  assert(home.includes("backgroundColor('#4D14213D')"), 'arrow semi-transparent background missing');
+  assert(!home.includes("backgroundColor('#8014213D')"), 'old 50% arrow background remains');
+  assert(home.includes('.margin({ left: 32, top: 81 })') && home.includes('.margin({ right: 32, top: 81 })'),
     'arrows are not pinned to both sides at the 196px card vertical center');
   assert(home.includes('.height(196)'), 'carousel/card height is not aligned to 196px');
   assert(!home.includes("center: { anchor: '__container__', align: VerticalAlign.Center }"),
     'old RelativeContainer center alignment remains');
-  assert(home.includes('.padding({ left: 50, right: 50, top: 38, bottom: 18 })'),
+  assert(home.includes('.padding({ left: 64, right: 64, top: 38, bottom: 18 })'),
     'carousel title does not reserve arrow gutters');
   assert(home.includes('this.bannerController.showPrevious()') && home.includes('this.bannerController.showNext()'),
     'arrow actions missing');
-  console.log('PASS 1.3 arrows use translucent background, 12px side inset and top=81 in a 196px carousel (vertical center)');
+  console.log('PASS arrow regression uses 30% translucent background, 32px side inset and top=81 in a 196px carousel');
 }
 
 function verifyDataReplacement() {

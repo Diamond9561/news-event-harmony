@@ -134,7 +134,7 @@ export struct HomePage {
       }
       .alignItems(HorizontalAlign.Start)
       .width('100%')
-      .padding({ left: 50, right: 50, top: 38, bottom: 18 })
+      .padding({ left: 64, right: 64, top: 38, bottom: 18 })
       .linearGradient({ angle: 180, colors: [['#00000000', 0.0], ['#07101FCC', 0.60], ['#07101FEB', 1.0]] })
       .borderRadius(18)
     }
@@ -254,44 +254,62 @@ export struct HomePage {
                 left: { anchor: '__container__', align: HorizontalAlign.Start }
               })
 
-              Button('‹')
+              Button() {
+                Stack({ alignContent: Alignment.Center }) {
+                  Text('‹')
+                    .fontSize(26)
+                    .fontWeight(FontWeight.Bold)
+                    .fontColor('#D9FFFFFF')
+                    .lineHeight(30)
+                    .textAlign(TextAlign.Center)
+                    .translate({ x: 0, y: -1 })
+                }
+                .width('100%')
+                .height('100%')
+              }
                 .id('bannerPrevious')
                 .type(ButtonType.Circle)
                 .width(34)
                 .height(34)
                 .padding(0)
-                .fontSize(24)
-                .fontWeight(FontWeight.Bold)
-                .fontColor('#FFFFFF')
-                .backgroundColor('#8014213D')
-                .border({ width: 1, color: '#66FFFFFF' })
+                .backgroundColor('#4D14213D')
+                .border({ width: 1, color: '#40FFFFFF' })
                 .alignRules({
                   left: { anchor: '__container__', align: HorizontalAlign.Start },
                   top: { anchor: '__container__', align: VerticalAlign.Top }
                 })
-                .margin({ left: 12, top: 81 })
+                .margin({ left: 32, top: 81 })
                 .zIndex(2)
                 .accessibilityText('上一张轮播图')
                 .onClick(() => {
                   this.bannerController.showPrevious();
                 })
 
-              Button('›')
+              Button() {
+                Stack({ alignContent: Alignment.Center }) {
+                  Text('›')
+                    .fontSize(26)
+                    .fontWeight(FontWeight.Bold)
+                    .fontColor('#D9FFFFFF')
+                    .lineHeight(30)
+                    .textAlign(TextAlign.Center)
+                    .translate({ x: 0, y: -1 })
+                }
+                .width('100%')
+                .height('100%')
+              }
                 .id('bannerNext')
                 .type(ButtonType.Circle)
                 .width(34)
                 .height(34)
                 .padding(0)
-                .fontSize(24)
-                .fontWeight(FontWeight.Bold)
-                .fontColor('#FFFFFF')
-                .backgroundColor('#8014213D')
-                .border({ width: 1, color: '#66FFFFFF' })
+                .backgroundColor('#4D14213D')
+                .border({ width: 1, color: '#40FFFFFF' })
                 .alignRules({
                   right: { anchor: '__container__', align: HorizontalAlign.End },
                   top: { anchor: '__container__', align: VerticalAlign.Top }
                 })
-                .margin({ right: 12, top: 81 })
+                .margin({ right: 32, top: 81 })
                 .zIndex(2)
                 .accessibilityText('下一张轮播图')
                 .onClick(() => {

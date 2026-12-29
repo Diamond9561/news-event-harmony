@@ -49,7 +49,7 @@ struct AboutPage {
               .fontSize(25)
               .fontWeight(FontWeight.Bold)
               .fontColor('#FFFFFF')
-            Text('HarmonyOS 移动端 · v1.3.0')
+            Text('HarmonyOS 移动端 · v1.4.0')
               .fontSize(12)
               .fontColor('#FFFFFFB8')
             Text('复用 Web 版新闻事件管理系统后端，为移动场景重新组织新闻阅读、事件追踪与 AI 研判流程。')

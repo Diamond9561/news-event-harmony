@@ -2,7 +2,7 @@
 
 「新闻事件通」是鸿蒙开发课程项目的移动端应用，复用 Web 版新闻事件管理系统的 Spring Boot 后端，采用 ArkTS 声明式 UI 与 Stage 模型开发。应用覆盖登录、首页轮播与新闻列表、九分类与新闻资讯、事件追踪、数据洞察、五角色个人中心、新闻详情、事件详情、收藏与观看历史等完整流程。
 
-当前版本：**1.3.0**。本版把轮播左右箭头调整为半透明背景、贴边且按 196vp 卡片精确垂直居中；第四个页签由 AI 问答替换为数据页，展示新闻分类占比、事件状态、热度 Top10 以及中国/国际占比。
+当前版本：**1.4.0**。本版进一步修正轮播箭头：34vp 圆形按钮整体位于图片内侧、采用约 30% 透明的背景和更淡描边，箭头符号通过全尺寸居中 Stack 与 1vp 光学基线校正位于圆心；第四个页签保持为数据洞察页。
 
 ## 快速开始
 
@@ -37,7 +37,7 @@ entry/src/main/ets/
 
 ## 主要功能
 
-- **首页**：`Search` 实时过滤、8 条 `Swiper` 自动轮播、半透明背景的左右贴边箭头（按 196vp 卡片垂直居中并支持循环翻页）、新闻列表、已看过标记、下拉 `Refresh`、热度排行入口和 `swipeAction` 侧滑隐藏。
+- **首页**：`Search` 实时过滤、8 条 `Swiper` 自动轮播、约 30% 透明的左右箭头（34vp 圆形完整位于图片内侧、圆心与 196vp 卡片中心重合、支持循环翻页）、新闻列表、已看过标记、下拉 `Refresh`、热度排行入口和 `swipeAction` 侧滑隐藏。
 - **分类**：横向页签包含“新闻资讯”与九个分类，切换后立即显示对应新闻。
 - **新闻详情**：标题、来源、时间、摘要、正文、要点、相关新闻和固定操作栏；封面与正文图均可点击后通过 `CustomDialog` 放大；点赞带动画，收藏写入本地数据库。
 - **事件**：四种状态以不同颜色标记并支持筛选；事件详情由 `router.getParams()` 取得 id 后用 `find` 定位事件，展示背景、最新进展、时间线和可点击的关联新闻。
@@ -64,13 +64,16 @@ node scripts\verify_1_1.js
 # 1.3 轮播样式与数据页统计回归检查（含真实接口数字核对）
 node scripts\verify_1_3.js
 
+# 1.4 箭头圆形边界、透明度与符号居中专项检查
+node scripts\verify_1_4.js
+
 # 从真实后端重新生成 testdata（可选）
 node scripts\generate_mock.js
 ```
 
 `scripts/build.ps1` 会在被忽略的 `.build-sdk` 目录建立最小 SDK 工具链覆盖层，避免 DevEco 26.0.0.461 在部分 Windows 环境中因 `restool` 找不到图像转码 DLL 而构建失败；不需要修改 DevEco 安装目录。也可以在 DevEco Studio 中直接构建。
 
-最新结果见 [1.3 修复报告](docs/RELEASE_1.3_REPORT.md)、[1.2 修复报告](docs/RELEASE_1.2_REPORT.md)、[1.1 修复报告](docs/RELEASE_1.1_REPORT.md)、[测试报告](docs/TEST_REPORT.md)、[实验对应表](docs/EXPERIMENT_MAPPING.md) 与 [运行截图说明](screenshots/README.md)。
+最新结果见 [1.4 修复报告](docs/RELEASE_1.4_REPORT.md)、[1.3 修复报告](docs/RELEASE_1.3_REPORT.md)、[1.2 修复报告](docs/RELEASE_1.2_REPORT.md)、[1.1 修复报告](docs/RELEASE_1.1_REPORT.md)、[测试报告](docs/TEST_REPORT.md)、[实验对应表](docs/EXPERIMENT_MAPPING.md) 与 [运行截图说明](screenshots/README.md)。
 
 ## 数据与状态约定
 
