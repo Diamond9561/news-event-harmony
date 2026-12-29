@@ -54,6 +54,11 @@ export interface NewsItem {
   status: string;
   viewCount: number;
   likeCount: number;
+  createBy?: number;
+  reviewerId?: number;
+  submitterName?: string;
+  priority?: string;
+  submitTime?: string;
   publishTime: string;
   updateTime?: string;
   tags?: NewsTag[];
@@ -148,6 +153,12 @@ export interface RouteIdParams {
 
 export interface ListRouteParams {
   type: string;
+  title: string;
+}
+
+export interface RoleRouteParams {
+  roleCode: string;
+  sectionKey: string;
   title: string;
 }
 

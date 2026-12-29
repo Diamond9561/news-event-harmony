@@ -20,6 +20,7 @@ import { AI_REQUEST_TIMEOUT_MS } from '../constants/Constants';
 import { findDemoUser, localAiAnswer } from './AppLogic';
 import { parseAiStream } from './AiStreamParser';
 import { HttpClient } from './HttpClient';
+import { applyEventImageFix, applyNewsImageFix } from './ImageAudit';
 import { Logger } from './Logger';
 
 export class NewsService {
@@ -29,7 +30,7 @@ export class NewsService {
       const page: PageResult<NewsItem> = await HttpClient.get<PageResult<NewsItem>>(
         '/news?pageNum=1&pageSize=100' + categoryQuery);
       if (page.records.length > 0) {
-        return { data: page.records, offline: false };
+        return { data: page.records.map((item: NewsItem) => applyNewsImageFix(item)), offline: false };
       }
     } catch (error) {
       Logger.warn('news list fallback: ' + JSON.stringify(error));
@@ -38,16 +39,17 @@ export class NewsService {
     if (categoryId > 0 && categoryId < 10) {
       local = local.filter((item: NewsItem) => item.categoryId === categoryId);
     }
-    return { data: local, offline: true };
+    return { data: local.map((item: NewsItem) => applyNewsImageFix(item)), offline: true };
   }
 
   static async loadNewsDetail(id: number): Promise<DataResult<NewsItem | undefined>> {
     try {
       const item: NewsItem = await HttpClient.get<NewsItem>('/news/' + id.toString());
-      return { data: item, offline: false };
+      return { data: applyNewsImageFix(item), offline: false };
     } catch (error) {
       Logger.warn('news detail fallback: ' + JSON.stringify(error));
-      return { data: MOCK_NEWS.find((item: NewsItem) => item.id === id), offline: true };
+      const local: NewsItem | undefined = MOCK_NEWS.find((item: NewsItem) => item.id === id);
+      return { data: local === undefined ? undefined : applyNewsImageFix(local), offline: true };
     }
   }
 
@@ -55,10 +57,17 @@ export class NewsService {
     try {
       const page: PageResult<NewsItem> = await HttpClient.get<PageResult<NewsItem>>(
         '/news?eventId=' + eventId.toString() + '&pageNum=1&pageSize=8');
-      return page.records.filter((item: NewsItem) => item.id !== currentId).slice(0, 4);
+      return page.records.filter((item: NewsItem) => item.id !== currentId)
+        .slice(0, 4).map((item: NewsItem) => applyNewsImageFix(item));
     } catch (error) {
-      return MOCK_NEWS.filter((item: NewsItem) => item.eventId === eventId && item.id !== currentId).slice(0, 4);
+      return MOCK_NEWS.filter((item: NewsItem) => item.eventId === eventId && item.id !== currentId)
+        .slice(0, 4).map((item: NewsItem) => applyNewsImageFix(item));
     }
+  }
+
+  static findLocalNews(id: number): NewsItem | undefined {
+    const item: NewsItem | undefined = MOCK_NEWS.find((news: NewsItem) => news.id === id);
+    return item === undefined ? undefined : applyNewsImageFix(item);
   }
 
   static async loadCategories(): Promise<DataResult<CategoryItem[]>> {
@@ -79,12 +88,17 @@ export class EventService {
     try {
       const events: EventItem[] = await HttpClient.get<EventItem[]>('/events');
       if (events.length > 0) {
-        return { data: events, offline: false };
+        return { data: events.map((item: EventItem) => applyEventImageFix(item)), offline: false };
       }
     } catch (error) {
       Logger.warn('event list fallback: ' + JSON.stringify(error));
     }
-    return { data: MOCK_EVENTS.slice(), offline: true };
+    return { data: MOCK_EVENTS.map((item: EventItem) => applyEventImageFix(item)), offline: true };
+  }
+
+  static findLocalEvent(id: number): EventItem | undefined {
+    const item: EventItem | undefined = MOCK_EVENTS.find((event: EventItem) => event.id === id);
+    return item === undefined ? undefined : applyEventImageFix(item);
   }
 }
 

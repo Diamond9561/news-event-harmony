@@ -1,0 +1,10 @@
+PASS 1.5 final news covers=82 unique, content images=82 unique, event covers=25 unique
+PASS 1.5 targeted fixes id42/43/50/129/131; opera/coral/moon resolve to their own real photos
+PASS 1.5 audit mapping is applied to remote/local news and detail first image uses the same cover field
+PASS 1.5 Mine renders computed role sections and RoleCenterPage opens real news/event records
+EDITOR manuscripts=82,imports=12,published=82,highPriority=82
+REVIEWER pending=2,reviewed=80,covered=82
+ANALYST follows=72,pinned=36,highEvents=11,tracking=15
+ADMIN news=82,events=25,published=82,operations=10,roles=5
+USER followedCategories=4/5/9, followNews=31, recommendations=8
+PASS 1.5 five role metric/list counts are computed from the same real data

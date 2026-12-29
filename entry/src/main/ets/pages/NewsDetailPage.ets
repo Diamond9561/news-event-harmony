@@ -43,7 +43,7 @@ struct NewsDetailPage {
   aboutToAppear(): void {
     const params: RouteIdParams = router.getParams() as RouteIdParams;
     this.newsId = params === undefined ? 0 : params.id;
-    const cached: NewsItem | undefined = MOCK_NEWS.find((news: NewsItem) => news.id === this.newsId);
+    const cached: NewsItem | undefined = NewsService.findLocalNews(this.newsId);
     if (cached !== undefined) {
       this.item = cached;
       this.likeCount = cached.likeCount;

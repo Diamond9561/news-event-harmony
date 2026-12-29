@@ -1,4 +1,4 @@
-# 测试与验收记录（1.4）
+# 测试与验收记录（1.5）
 
 测试日期：2026-12-29。测试环境：Windows 11、DevEco Studio 26.0.0.461、HarmonyOS SDK API 26.0.0、Node.js 24。
 
@@ -6,7 +6,7 @@
 
 - 命令：`powershell -ExecutionPolicy Bypass -File scripts\build.ps1`
 - 结果：`BUILD SUCCESSFUL`。
-- 版本：`1.4.0`（versionCode `1004000`）。
+- 版本：`1.5.0`（versionCode `1005000`）。
 - 产物：`entry/build/default/outputs/default/entry-default-unsigned.hap`，并复制到 `releases/NewsEventTong-debug-unsigned.hap`。
 - 资源编译、ArkTS 编译、打包与 PackingCheck 全部通过。未配置签名，因此产物为 unsigned；DevEco Studio 运行时可用自动签名。
 - 编译器仅保留课程指定 API（`router.pushUrl/getParams/back`、全局弹窗等）在 API 26 的弃用提示，没有 ArkTS 编译错误。
@@ -15,7 +15,7 @@
 
 命令：`powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Task test`
 
-结果：**Tests run: 22, Failure: 0, Error: 0, Pass: 22, Ignore: 0**。1.4 原始结果保存在 `reports/unit-test-result-1.4.txt`。
+结果：**Tests run: 28, Failure: 0, Error: 0, Pass: 28, Ignore: 0**。1.5 原始结果保存在 `reports/unit-test-result-1.5.txt`。
 
 | # | 用例 | 覆盖验收点 | 结果 |
 | --- | --- | --- | --- |
@@ -41,6 +41,12 @@
 | 20 | 数据页分类占比与新闻总数一致 | 新闻资讯汇总 + 9 分类守恒 | PASS |
 | 21 | 数据页事件状态统计覆盖四态且总数一致 | 四状态统计 | PASS |
 | 22 | 数据页Top10降序且中国国际数量守恒 | Top10 与地区占比 | PASS |
+| 23 | 全量图片修订后新闻封面正文与事件图均不重复 | 82 新闻 + 25 事件图片唯一性 | PASS |
+| 24 | 普通用户个人中心包含历史关注收藏与推荐 | 普通用户四板块 | PASS |
+| 25 | 编辑稿件导入与采编统计口径一致 | 编辑三板块统计 | PASS |
+| 26 | 审核待办记录与统计覆盖全部稿件 | 审核三板块统计 | PASS |
+| 27 | 研判关注以红心置顶且统计真实事件数 | 研判置顶与统计 | PASS |
+| 28 | 管理员只有概览与操作记录且无收藏推荐 | 管理员专属板块 | PASS |
 
 ## 2.1 版本 1.1 回归检查
 
@@ -109,6 +115,25 @@ PASS 1.4 arrow glyphs use full-size centered stacks with baseline optical correc
 ```
 
 详细修改与复验见 `docs/RELEASE_1.4_REPORT.md`，原始输出见 `reports/verification-1.4.txt`。
+
+## 2.5 版本 1.5 专项检查
+
+命令：`node scripts\verify_1_5.js`
+
+```text
+PASS 1.5 final news covers=82 unique, content images=82 unique, event covers=25 unique
+PASS 1.5 targeted fixes id42/43/50/129/131; opera/coral/moon resolve to their own real photos
+PASS 1.5 audit mapping is applied to remote/local news and detail first image uses the same cover field
+PASS 1.5 Mine renders computed role sections and RoleCenterPage opens real news/event records
+EDITOR manuscripts=82,imports=12,published=82,highPriority=82
+REVIEWER pending=2,reviewed=80,covered=82
+ANALYST follows=72,pinned=36,highEvents=11,tracking=15
+ADMIN news=82,events=25,published=82,operations=10,roles=5
+USER followedCategories=4/5/9, followNews=31, recommendations=8
+PASS 1.5 five role metric/list counts are computed from the same real data
+```
+
+详细修改见 `docs/RELEASE_1.5_REPORT.md`，逐条图片清单见 `docs/IMAGE_AUDIT_1.5.md`，角色报告见 `docs/ROLE_CENTER_1.5_REPORT.md`。
 
 ## 3. 真实后端集成验证
 

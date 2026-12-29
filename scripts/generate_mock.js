@@ -34,7 +34,9 @@ function newsToArk(item) {
     `    sourceName: ${cleanString(item.sourceName)}, sourceUrl: ${cleanString(item.sourceUrl)},\n` +
     `    eventId: ${cleanNumber(item.eventId)}, eventName: ${cleanString(item.eventName)},\n` +
     `    categoryId: ${item.categoryId}, categoryName: ${cleanString(item.categoryName)}, region: ${cleanString(item.region)}, status: ${cleanString(item.status)},\n` +
-    `    viewCount: ${item.viewCount}, likeCount: ${item.likeCount}, publishTime: ${cleanString(item.publishTime)}, updateTime: ${cleanString(item.updateTime)},\n` +
+    `    viewCount: ${item.viewCount}, likeCount: ${item.likeCount}, createBy: ${cleanNumber(item.createBy)}, reviewerId: ${cleanNumber(item.reviewerId)},\n` +
+    `    submitterName: ${cleanString(item.submitterName)}, priority: ${cleanString(item.priority)}, submitTime: ${cleanString(item.submitTime)},\n` +
+    `    publishTime: ${cleanString(item.publishTime)}, updateTime: ${cleanString(item.updateTime)},\n` +
     `    tags: ${tags}\n  }`;
 }
 
@@ -61,13 +63,37 @@ const categories = [
 ];
 
 async function main() {
-  const mainNews = (await fetchJson(apiBase + '/news?pageNum=1&pageSize=24')).result.records;
-  const intlNews = (await fetchJson(apiBase + '/news?categoryId=3&pageNum=1&pageSize=3')).result.records;
+  const allNews = (await fetchJson(apiBase + '/news?pageNum=1&pageSize=100')).result.records;
   const allEvents = (await fetchJson(apiBase + '/events')).result;
 
-  const selectedNews = mainNews.slice(0, 24).concat(intlNews.slice(0, 3));
-  const eventIds = [11, 12, 22, 13, 15, 14, 23, 21, 1, 3];
-  const selectedEvents = eventIds.map(id => allEvents.find(item => item.id === id)).filter(Boolean);
+  const imageFixes = {
+    42: {
+      coverImage: '/images/demo/news-194.webp', imageCaption: '国际学生与青年旅行者交流场景',
+      imageCredit: 'Pexels · 摄影：Monstera Production'
+    },
+    43: {
+      coverImage: '/images/demo/news-171.webp', imageCaption: '现代化工业生产设备与自动化车间',
+      imageCredit: 'Pexels · 摄影：Freek Wolsink', contentImage: '/images/demo/news-196.webp',
+      contentImageCaption: '钢铁冶炼厂区', contentImageCredit: 'Pexels · 摄影：Bence Szemerey'
+    },
+    50: {
+      coverImage: '/images/demo/news-147.webp', imageCaption: '体育赛事转播控制室',
+      imageCredit: 'Pexels · 摄影：Tahir Xəlfəquliyev', contentImage: '/images/demo/news-011.webp',
+      contentImageCaption: '夕阳下的体育场跑道', contentImageCredit: 'Pexels · 摄影：Heber Vazquez'
+    },
+    129: {
+      coverImage: '/images/demo/news-078.webp', imageCaption: '控制室内的数据可视化大屏与操作台',
+      imageCredit: 'Pexels · 摄影：Keysi Estrada', contentImage: '/images/demo/news-140.webp',
+      contentImageCaption: '夜色中的炼化工厂与管道', contentImageCredit: 'Pexels · 摄影：Tom Fisk'
+    },
+    131: {
+      coverImage: '/images/demo/news-113.webp', imageCaption: '平板电脑上的在线支付与银行卡操作',
+      imageCredit: 'Pexels · 摄影：Tima Miroshnichenko', contentImage: '/images/demo/news-096.webp',
+      contentImageCaption: '电脑屏幕上的数据图表与桌面办公场景', contentImageCredit: 'Pexels · 摄影：AlphaTradeZone'
+    }
+  };
+  const selectedNews = allNews.map(item => Object.assign({}, item, imageFixes[item.id] || {}));
+  const selectedEvents = allEvents;
 
   const output = `import { CategoryItem, EventItem, NewsItem } from '../models/Models';
 

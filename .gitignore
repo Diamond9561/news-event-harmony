@@ -39,3 +39,4 @@ build/
 .events-api.json
 .intl-api.json
 .info-api.json
+.audit/

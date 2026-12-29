@@ -21,6 +21,8 @@ import {
   DashboardAnalytics,
   StatusAnalytics
 } from '../main/ets/utils/Analytics';
+import { applyEventImageFix, applyNewsImageFix, NEWS_IMAGE_FIXES } from '../main/ets/utils/ImageAudit';
+import { buildRoleCenter, findRoleSection, RoleCenterData, RoleSection } from '../main/ets/utils/RoleCenter';
 
 export default function localUnitTest() {
   describe('新闻事件通核心逻辑', () => {
@@ -216,6 +218,93 @@ export default function localUnitTest() {
       expect(dashboard.region.chinaCount + dashboard.region.internationalCount).assertEqual(MOCK_NEWS.length);
       expect(Number.parseFloat(dashboard.region.chinaPercentText) +
         Number.parseFloat(dashboard.region.internationalPercentText) > 99.8).assertTrue();
+    });
+
+    it('全量图片修订后新闻封面正文与事件图均不重复', 0, () => {
+      expect(NEWS_IMAGE_FIXES.length).assertEqual(5);
+      expect(MOCK_NEWS.length).assertEqual(82);
+      expect(MOCK_EVENTS.length).assertEqual(25);
+      const news: NewsItem[] = MOCK_NEWS.map((item: NewsItem) => applyNewsImageFix(item));
+      const events: EventItem[] = MOCK_EVENTS.map((item: EventItem) => applyEventImageFix(item));
+      const covers: string[] = news.map((item: NewsItem) => item.coverImage);
+      const content: string[] = news.map((item: NewsItem) => item.contentImage);
+      const eventImages: string[] = events.map((item: EventItem) => item.coverImage);
+      expect(Array.from(new Set(covers)).length).assertEqual(news.length);
+      expect(Array.from(new Set(content)).length).assertEqual(news.length);
+      expect(Array.from(new Set(eventImages)).length).assertEqual(events.length);
+      expect(news.find((item: NewsItem) => item.id === 42)?.coverImage).assertEqual('/images/demo/news-194.webp');
+      expect(news.find((item: NewsItem) => item.id === 89)?.coverImage).assertEqual('/images/demo/news-063.webp');
+      expect(news.find((item: NewsItem) => item.id === 63)?.coverImage).assertEqual('/images/demo/news-145.webp');
+      expect(news.find((item: NewsItem) => item.id === 21)?.coverImage).assertEqual('/images/demo/news-057.webp');
+    });
+
+    it('普通用户个人中心包含历史关注收藏与推荐', 0, () => {
+      const data: RoleCenterData = buildRoleCenter('USER', MOCK_NEWS, MOCK_EVENTS, [82, 70], [87]);
+      expect(data.sections.map((item: RoleSection) => item.key).join(',')).assertEqual('history,follows,favorites,recommendations');
+      expect(findRoleSection(data, 'history')?.records.length).assertEqual(2);
+      expect(findRoleSection(data, 'favorites')?.records.length).assertEqual(1);
+      expect((findRoleSection(data, 'follows')?.records.length ?? 0) > 0).assertTrue();
+      expect(findRoleSection(data, 'recommendations')?.records.length).assertEqual(8);
+    });
+
+    it('编辑稿件导入与采编统计口径一致', 0, () => {
+      const data: RoleCenterData = buildRoleCenter('EDITOR', MOCK_NEWS, MOCK_EVENTS, [], []);
+      const manuscripts: RoleSection | undefined = findRoleSection(data, 'manuscripts');
+      const imports: RoleSection | undefined = findRoleSection(data, 'imports');
+      const stats: RoleSection | undefined = findRoleSection(data, 'stats');
+      expect(manuscripts?.records.length).assertEqual(MOCK_NEWS.length);
+      expect(imports?.records.length).assertEqual(12);
+      expect(stats?.metrics[0].value).assertEqual(manuscripts?.records.length);
+      expect(stats?.metrics[1].value).assertEqual(MOCK_NEWS.length);
+      expect(stats?.metrics[2].value).assertEqual(MOCK_NEWS.length);
+    });
+
+    it('审核待办记录与统计覆盖全部稿件', 0, () => {
+      const data: RoleCenterData = buildRoleCenter('REVIEWER', MOCK_NEWS, MOCK_EVENTS, [], []);
+      const pending: RoleSection | undefined = findRoleSection(data, 'pending');
+      const records: RoleSection | undefined = findRoleSection(data, 'records');
+      const stats: RoleSection | undefined = findRoleSection(data, 'stats');
+      expect(pending?.records.length).assertEqual(2);
+      expect(records?.records.length).assertEqual(80);
+      expect((pending?.records.length ?? 0) + (records?.records.length ?? 0)).assertEqual(MOCK_NEWS.length);
+      expect(stats?.metrics[2].value).assertEqual(MOCK_NEWS.length);
+    });
+
+    it('研判关注以红心置顶且统计真实事件数', 0, () => {
+      const data: RoleCenterData = buildRoleCenter('ANALYST', MOCK_NEWS, MOCK_EVENTS, [], []);
+      const follows: RoleSection | undefined = findRoleSection(data, 'follows');
+      const stats: RoleSection | undefined = findRoleSection(data, 'stats');
+      expect((follows?.records.length ?? 0) > 0).assertTrue();
+      let outsidePinnedBlock = false;
+      let pinnedCount = 0;
+      follows?.records.forEach((record) => {
+        if (record.pinned) {
+          expect(outsidePinnedBlock).assertFalse();
+          expect(record.badge).assertEqual('重点关注');
+          pinnedCount++;
+        } else {
+          outsidePinnedBlock = true;
+          expect(record.badge).assertEqual('持续观察');
+        }
+      });
+      expect(pinnedCount > 0).assertTrue();
+      expect(outsidePinnedBlock).assertTrue();
+      expect(stats?.metrics[1].value).assertEqual(11);
+      expect(stats?.metrics[2].value).assertEqual(15);
+    });
+
+    it('管理员只有概览与操作记录且无收藏推荐', 0, () => {
+      const data: RoleCenterData = buildRoleCenter('ADMIN', MOCK_NEWS, MOCK_EVENTS, [82], [87]);
+      expect(data.sections.map((item: RoleSection) => item.key).join(',')).assertEqual('overview,operations');
+      expect(findRoleSection(data, 'favorites')).assertUndefined();
+      expect(findRoleSection(data, 'recommendations')).assertUndefined();
+      const overview: RoleSection | undefined = findRoleSection(data, 'overview');
+      const operations: RoleSection | undefined = findRoleSection(data, 'operations');
+      expect(operations?.records.length).assertEqual(10);
+      expect(overview?.metrics[0].value).assertEqual(MOCK_NEWS.length);
+      expect(overview?.metrics[1].value).assertEqual(MOCK_EVENTS.length);
+      expect(overview?.metrics[3].value).assertEqual(operations?.records.length);
+      expect(overview?.metrics[4].value).assertEqual(5);
     });
   });
 }

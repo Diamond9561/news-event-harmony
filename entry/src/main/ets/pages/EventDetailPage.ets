@@ -35,7 +35,7 @@ struct EventDetailPage {
   aboutToAppear(): void {
     const params: RouteIdParams = router.getParams() as RouteIdParams;
     this.eventId = params === undefined ? 0 : params.id;
-    const cached: EventItem | undefined = MOCK_EVENTS.find((item: EventItem) => item.id === this.eventId);
+    const cached: EventItem | undefined = EventService.findLocalEvent(this.eventId);
     if (cached !== undefined) {
       this.event = cached;
       this.timeline = buildTimeline(cached);

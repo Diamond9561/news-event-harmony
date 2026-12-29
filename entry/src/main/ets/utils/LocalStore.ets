@@ -75,6 +75,7 @@ export class LocalStore {
         }
       }
     }
+    AppStorage.setOrCreate('favorites-revision', Date.now());
     return favorite;
   }
 
@@ -103,6 +104,7 @@ export class LocalStore {
         Logger.error('insert history failed: ' + JSON.stringify(error));
       }
     }
+    AppStorage.setOrCreate('history-revision', Date.now());
   }
 
   static async removeHistory(ids: number[]): Promise<boolean> {
@@ -120,6 +122,7 @@ export class LocalStore {
       }
     }
     LocalStore.historyIds = LocalStore.historyIds.filter((id: number) => ids.indexOf(id) < 0);
+    AppStorage.setOrCreate('history-revision', Date.now());
     return true;
   }
 

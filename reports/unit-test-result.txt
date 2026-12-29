@@ -43,4 +43,16 @@ test=数据页事件状态统计覆盖四态且总数一致
 result=Success
 test=数据页Top10降序且中国国际数量守恒
 result=Success
-Tests run: 22, Failure: 0, Error: 0, Pass: 22, Ignore: 0
+test=全量图片修订后新闻封面正文与事件图均不重复
+result=Success
+test=普通用户个人中心包含历史关注收藏与推荐
+result=Success
+test=编辑稿件导入与采编统计口径一致
+result=Success
+test=审核待办记录与统计覆盖全部稿件
+result=Success
+test=研判关注以红心置顶且统计真实事件数
+result=Success
+test=管理员只有概览与操作记录且无收藏推荐
+result=Success
+Tests run: 28, Failure: 0, Error: 0, Pass: 28, Ignore: 0

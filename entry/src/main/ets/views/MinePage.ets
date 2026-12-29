@@ -13,34 +13,61 @@ import {
   TEXT_SUB,
   WARNING
 } from '../constants/Constants';
-import { ListRouteParams, User } from '../models/Models';
+import {
+  DataResult,
+  EventItem,
+  NewsItem,
+  RoleRouteParams,
+  User
+} from '../models/Models';
+import { MOCK_EVENTS, MOCK_NEWS } from '../testdata/MockData';
 import { roleName } from '../utils/AppLogic';
+import { EventService, NewsService } from '../utils/DataService';
 import { LocalStore } from '../utils/LocalStore';
+import {
+  buildRoleCenter,
+  RoleCenterData,
+  RoleMetric,
+  RoleRecord,
+  RoleSection
+} from '../utils/RoleCenter';
 
 const EMPTY_USER: User = { id: 0, username: '', realName: '读者', roleCode: 'USER', token: '' };
-
-interface MineNavItem {
-  icon: string;
-  title: string;
-  subtitle: string;
-  type: string;
-  color: string;
-}
-
-const MINE_NAV_ITEMS: MineNavItem[] = [
-  { icon: '藏', title: '我的收藏', subtitle: '稍后再读', type: 'favorites', color: '#E64A3B' },
-  { icon: '阅', title: '观看历史', subtitle: '最近读过', type: 'history', color: '#246BFD' },
-  { icon: '信', title: '消息通知', subtitle: '重要进展', type: 'messages', color: '#E58B16' },
-  { icon: '关', title: '我的关注', subtitle: '持续追踪', type: 'follows', color: '#159957' }
-];
 
 @Component
 export struct MinePage {
   @StorageProp('my-user') currentUser: User = EMPTY_USER;
   @StorageProp('history-revision') historyRevision: number = 0;
+  @StorageProp('favorites-revision') favoritesRevision: number = 0;
+  @State news: NewsItem[] = MOCK_NEWS.slice();
+  @State events: EventItem[] = MOCK_EVENTS.slice();
   @State notificationEnabled: boolean = true;
   @State fontLabel: string = '标准';
   @State avatarFailed: boolean = false;
+  @State loadingRoleData: boolean = true;
+
+  aboutToAppear(): void {
+    this.loadRoleData();
+  }
+
+  private async loadRoleData(): Promise<void> {
+    this.loadingRoleData = true;
+    const newsPromise: Promise<DataResult<NewsItem[]>> = NewsService.loadNews();
+    const eventPromise: Promise<DataResult<EventItem[]>> = EventService.loadEvents();
+    const newsResult: DataResult<NewsItem[]> = await newsPromise;
+    const eventResult: DataResult<EventItem[]> = await eventPromise;
+    this.news = newsResult.data;
+    this.events = eventResult.data;
+    this.loadingRoleData = false;
+  }
+
+  private roleData(): RoleCenterData {
+    // 读取两个 revision 使本地收藏/历史变化后当前视图重新计算。
+    const revisionToken: number = this.historyRevision + this.favoritesRevision;
+    return revisionToken >= 0 ? buildRoleCenter(this.currentUser.roleCode, this.news, this.events,
+      LocalStore.getHistoryIds(), LocalStore.getFavoriteIds()) :
+      buildRoleCenter(this.currentUser.roleCode, this.news, this.events, [], []);
+  }
 
   private displayName(): string {
     return this.currentUser.realName.length > 0 ? this.currentUser.realName : this.currentUser.username;
@@ -51,28 +78,17 @@ export struct MinePage {
     return name.length > 0 ? name.substring(0, 1) : '读';
   }
 
-  private historyCount(): number {
-    return this.historyRevision >= 0 ? LocalStore.getHistoryIds().length : 0;
-  }
-
-  private openList(type: string, title: string): void {
-    const params: ListRouteParams = { type: type, title: title };
-    router.pushUrl({ url: 'pages/ListPage', params: params });
-  }
-
-  private openRoleWorkspace(): void {
-    const role: string = this.currentUser.roleCode;
-    if (role === 'EDITOR') {
-      this.openList('editor', '我的稿件');
-    } else if (role === 'REVIEWER') {
-      this.openList('reviewer', '我的待办');
-    } else if (role === 'ADMIN') {
-      this.openList('admin', '管理概览');
-    } else if (role === 'ANALYST') {
-      this.openList('analyst', '我的关注');
-    } else {
-      this.openList('recommend', '收藏推荐');
+  private openSection(section: RoleSection): void {
+    if (this.currentUser.roleCode === 'USER' && section.key === 'history') {
+      router.pushUrl({ url: 'pages/HistoryManagePage' });
+      return;
     }
+    const params: RoleRouteParams = {
+      roleCode: this.currentUser.roleCode,
+      sectionKey: section.key,
+      title: section.title
+    };
+    router.pushUrl({ url: 'pages/RoleCenterPage', params: params });
   }
 
   private showFontPicker(): void {
@@ -92,11 +108,7 @@ export struct MinePage {
       message: '将清空登录状态和当前账号的页面会话，返回登录页后无法通过返回键回到主界面。',
       autoCancel: true,
       alignment: DialogAlignment.Center,
-      primaryButton: {
-        value: '继续使用',
-        action: () => {
-        }
-      },
+      primaryButton: { value: '继续使用', action: () => {} },
       secondaryButton: {
         value: '退出登录',
         fontColor: PRIMARY,
@@ -114,123 +126,113 @@ export struct MinePage {
   }
 
   @Builder
-  navItem(item: MineNavItem) {
-    Column({ space: 7 }) {
-      Text(item.icon)
-        .fontSize(15)
+  metricTile(metric: RoleMetric) {
+    Column({ space: 3 }) {
+      Text(metric.value.toString())
+        .fontSize(21)
         .fontWeight(FontWeight.Bold)
-        .fontColor(item.color)
-        .width(38)
-        .height(38)
-        .textAlign(TextAlign.Center)
-        .backgroundColor(item.color + '18')
-        .borderRadius(12)
-      Text(item.title)
-        .fontSize(12)
-        .fontWeight(FontWeight.Medium)
-        .fontColor(TEXT_MAIN)
-      Text(item.subtitle)
-        .fontSize(9)
-        .fontColor(TEXT_LIGHT)
+        .fontColor(metric.color)
+      Text(metric.label)
+        .fontSize(10)
+        .fontColor(TEXT_SUB)
+        .maxLines(1)
     }
     .width('100%')
-    .padding({ top: 7, bottom: 7 })
-    .onClick(() => {
-      this.openList(item.type, item.title);
-    })
+    .padding({ top: 9, bottom: 9 })
+    .backgroundColor('#F7F9FC')
+    .borderRadius(11)
   }
 
   @Builder
-  rolePanel() {
-    Column({ space: 11 }) {
-      Row() {
+  previewRecord(record: RoleRecord) {
+    Row({ space: 7 }) {
+      if (record.pinned) {
+        Text('♥')
+          .fontSize(14)
+          .fontColor(PRIMARY)
+      }
+      Column({ space: 2 }) {
+        Text(record.title)
+          .fontSize(13)
+          .fontWeight(FontWeight.Medium)
+          .fontColor(TEXT_MAIN)
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+        Text(record.subtitle)
+          .fontSize(10)
+          .fontColor(TEXT_SUB)
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+      }
+      .alignItems(HorizontalAlign.Start)
+      .layoutWeight(1)
+      Text(record.badge)
+        .fontSize(9)
+        .fontWeight(FontWeight.Bold)
+        .fontColor(record.badgeColor)
+        .backgroundColor(record.pinned ? PRIMARY_SOFT : '#F0F3F8')
+        .padding({ left: 6, right: 6, top: 3, bottom: 3 })
+        .borderRadius(7)
+    }
+    .width('100%')
+    .padding({ top: 7, bottom: 7, left: 9, right: 9 })
+    .backgroundColor('#F8FAFC')
+    .borderRadius(10)
+  }
+
+  @Builder
+  sectionCard(section: RoleSection) {
+    Column({ space: 9 }) {
+      Row({ space: 8 }) {
         Column({ space: 3 }) {
-          Text(this.currentUser.roleCode === 'EDITOR' ? '我的稿件' :
-            (this.currentUser.roleCode === 'REVIEWER' ? '我的待办' :
-              (this.currentUser.roleCode === 'ADMIN' ? '管理概览' :
-                (this.currentUser.roleCode === 'ANALYST' ? '我的关注' : '收藏推荐'))))
+          Text(section.title)
             .fontSize(17)
             .fontWeight(FontWeight.Bold)
             .fontColor(TEXT_MAIN)
-          Text(this.currentUser.roleCode === 'USER' ? '根据观看与收藏偏好整理' : '按当前角色展示专属工作入口')
+          Text(section.subtitle)
             .fontSize(11)
             .fontColor(TEXT_SUB)
+            .maxLines(2)
         }
         .alignItems(HorizontalAlign.Start)
         .layoutWeight(1)
-        Text('进入  ›')
+        Text(section.records.length.toString() + ' 条  ›')
           .fontSize(12)
-          .fontWeight(FontWeight.Medium)
+          .fontWeight(FontWeight.Bold)
           .fontColor(PRIMARY)
       }
       .width('100%')
 
-      if (this.currentUser.roleCode === 'EDITOR') {
-        Row({ space: 8 }) {
-          this.metricCard('82', '已发布稿件', BLUE)
-          this.metricCard('6', '本周编辑', SUCCESS)
-          this.metricCard('3', '待补图', WARNING)
+      if (section.kind === 'stats') {
+        GridRow({ columns: 6, gutter: 6 }) {
+          ForEach(section.metrics, (metric: RoleMetric) => {
+            GridCol({ span: 2 }) {
+              this.metricTile(metric)
+            }
+          }, (metric: RoleMetric) => section.key + '-' + metric.key)
         }
         .width('100%')
-      } else if (this.currentUser.roleCode === 'REVIEWER') {
-        Row({ space: 8 }) {
-          this.metricCard('5', '待审核', PRIMARY)
-          this.metricCard('82', '已审核', SUCCESS)
-          this.metricCard('2', '高优先级', WARNING)
-        }
-        .width('100%')
-      } else if (this.currentUser.roleCode === 'ADMIN') {
-        Progress({ value: 82, total: 100, type: ProgressType.Linear })
+      } else if (section.records.length === 0) {
+        Text(section.emptyText)
+          .fontSize(12)
+          .fontColor(TEXT_SUB)
+          .lineHeight(19)
           .width('100%')
-          .color(PRIMARY)
-          .backgroundColor('#F0D7D2')
-        Row({ space: 8 }) {
-          this.metricCard('82', '新闻总量', BLUE)
-          this.metricCard('25', '追踪事件', SUCCESS)
-          this.metricCard('5', '用户角色', WARNING)
-        }
-        .width('100%')
-      } else if (this.currentUser.roleCode === 'ANALYST') {
-        Row({ space: 8 }) {
-          this.metricCard('15', '持续追踪', BLUE)
-          this.metricCard('6', '阶段完成', SUCCESS)
-          this.metricCard('4', '已结束', '#7B8494')
-        }
-        .width('100%')
+          .padding({ top: 7, bottom: 7 })
       } else {
-        Row({ space: 8 }) {
-          this.metricCard('0', '我的收藏', PRIMARY)
-          this.metricCard(this.historyCount().toString(), '观看历史', BLUE)
-          this.metricCard('5', '推荐主题', SUCCESS)
-        }
-        .width('100%')
+        ForEach(section.records.slice(0, 2), (record: RoleRecord) => {
+          this.previewRecord(record)
+        }, (record: RoleRecord) => section.key + '-preview-' + record.key)
       }
     }
     .width('100%')
-    .padding(15)
+    .padding(14)
     .backgroundColor(SURFACE)
     .borderRadius(17)
     .border({ width: 1, color: DIVIDER })
     .onClick(() => {
-      this.openRoleWorkspace();
+      this.openSection(section);
     })
-  }
-
-  @Builder
-  metricCard(value: string, label: string, color: string) {
-    Column({ space: 2 }) {
-      Text(value)
-        .fontSize(20)
-        .fontWeight(FontWeight.Bold)
-        .fontColor(color)
-      Text(label)
-        .fontSize(10)
-        .fontColor(TEXT_SUB)
-    }
-    .layoutWeight(1)
-    .padding({ top: 8, bottom: 8 })
-    .backgroundColor('#F7F9FC')
-    .borderRadius(11)
   }
 
   build() {
@@ -250,7 +252,6 @@ export struct MinePage {
                   .height(64)
                   .objectFit(ImageFit.Cover)
                   .borderRadius(20)
-                  .border({ width: 2, color: '#FFFFFF66' })
                   .onError(() => {
                     this.avatarFailed = true;
                   })
@@ -286,10 +287,9 @@ export struct MinePage {
               .alignItems(HorizontalAlign.Start)
             }
             .width('100%')
-
-            Text(this.currentUser.roleCode === 'USER' ? '记录你关心的新闻与事件' : '角色工作台已为你开放专属入口')
+            Text(this.roleData().description)
               .fontSize(12)
-              .fontColor('#FFFFFFB8')
+              .fontColor('#FFFFFFC7')
           }
           .width('100%')
           .alignItems(HorizontalAlign.Start)
@@ -298,171 +298,92 @@ export struct MinePage {
         .width('100%')
         .height(214)
 
-        Column({ space: 13 }) {
-          this.rolePanel()
-
-          Column({ space: 4 }) {
-            Text('我的内容')
-              .fontSize(14)
-              .fontWeight(FontWeight.Bold)
-              .fontColor(TEXT_MAIN)
-              .width('100%')
-            GridRow({ columns: 4, gutter: 6 }) {
-              ForEach(MINE_NAV_ITEMS, (item: MineNavItem) => {
-                GridCol({ span: 1 }) {
-                  this.navItem(item)
-                }
-              }, (item: MineNavItem) => item.type)
-            }
-            .width('100%')
-          }
-          .width('100%')
-          .padding({ left: 13, right: 13, top: 13, bottom: 10 })
-          .backgroundColor(SURFACE)
-          .borderRadius(17)
-          .border({ width: 1, color: DIVIDER })
-
-          Column({ space: 0 }) {
-            Text('工具与设置')
-              .fontSize(14)
-              .fontWeight(FontWeight.Bold)
-              .fontColor(TEXT_MAIN)
-              .width('100%')
-              .padding({ left: 4, bottom: 8 })
-
-            Row({ space: 12 }) {
-              Text('字')
-                .fontSize(13)
-                .fontColor(PRIMARY)
-                .width(34)
-                .height(34)
-                .textAlign(TextAlign.Center)
-                .backgroundColor(PRIMARY_SOFT)
-                .borderRadius(10)
-              Text('正文字号')
-                .fontSize(14)
-                .fontColor(TEXT_MAIN)
-                .layoutWeight(1)
-              Text(this.fontLabel + '  ›')
-                .fontSize(12)
-                .fontColor(TEXT_SUB)
-            }
-            .width('100%')
-            .padding({ top: 11, bottom: 11 })
-            .onClick(() => {
-              this.showFontPicker();
-            })
-
-            Divider().color(DIVIDER)
-
-            Row({ space: 12 }) {
-              Text('铃')
-                .fontSize(13)
-                .fontColor(BLUE)
-                .width(34)
-                .height(34)
-                .textAlign(TextAlign.Center)
-                .backgroundColor('#EAF1FF')
-                .borderRadius(10)
-              Column({ space: 2 }) {
-                Text('事件进展通知')
-                  .fontSize(14)
-                  .fontColor(TEXT_MAIN)
-                Text('追踪事件有新进展时提醒')
-                  .fontSize(10)
-                  .fontColor(TEXT_LIGHT)
-              }
-              .alignItems(HorizontalAlign.Start)
-              .layoutWeight(1)
-              Toggle({ type: ToggleType.Switch, isOn: this.notificationEnabled })
-                .selectedColor(PRIMARY)
-                .onChange((isOn: boolean) => {
-                  this.notificationEnabled = isOn;
-                  promptAction.showToast({ message: isOn ? '已开启事件进展通知' : '已关闭事件进展通知', duration: 1400 });
-                })
-            }
-            .width('100%')
-            .padding({ top: 11, bottom: 11 })
-
-            Divider().color(DIVIDER)
-
-            Row({ space: 12 }) {
-              Text('清')
-                .fontSize(13)
-                .fontColor(WARNING)
-                .width(34)
-                .height(34)
-                .textAlign(TextAlign.Center)
-                .backgroundColor('#FFF3E2')
-                .borderRadius(10)
-              Text('清除观看历史')
-                .fontSize(14)
-                .fontColor(TEXT_MAIN)
-                .layoutWeight(1)
-              Text('管理  ›')
-                .fontSize(12)
-                .fontColor(TEXT_SUB)
-            }
-            .width('100%')
-            .padding({ top: 11, bottom: 11 })
-            .onClick(() => {
-              router.pushUrl({ url: 'pages/HistoryManagePage' });
-            })
-
-            Divider().color(DIVIDER)
-
-            Row({ space: 12 }) {
-              Text('i')
-                .fontSize(14)
+        Column({ space: 12 }) {
+          Row() {
+            Column({ space: 2 }) {
+              Text(this.roleData().heading)
+                .fontSize(20)
                 .fontWeight(FontWeight.Bold)
-                .fontColor(SUCCESS)
-                .width(34)
-                .height(34)
-                .textAlign(TextAlign.Center)
-                .backgroundColor('#E8F7EF')
-                .borderRadius(10)
-              Text('关于新闻事件通')
-                .fontSize(14)
                 .fontColor(TEXT_MAIN)
-                .layoutWeight(1)
-              Text('v1.4  ›')
-                .fontSize(12)
+              Text('以下板块均按当前角色身份展示，点击可查看完整记录')
+                .fontSize(11)
                 .fontColor(TEXT_SUB)
             }
-            .width('100%')
-            .padding({ top: 11, bottom: 11 })
-            .onClick(() => {
-              router.pushUrl({ url: 'pages/AboutPage' });
-            })
+            .alignItems(HorizontalAlign.Start)
+            .layoutWeight(1)
+            if (this.loadingRoleData) {
+              LoadingProgress().width(22).height(22).color(PRIMARY)
+            }
           }
           .width('100%')
-          .padding({ left: 14, right: 14, top: 13, bottom: 5 })
-          .backgroundColor(SURFACE)
-          .borderRadius(17)
-          .border({ width: 1, color: DIVIDER })
+          .padding({ left: 2, right: 2 })
 
-          Button('退出登录')
-            .width('100%')
-            .height(48)
-            .fontSize(15)
-            .fontWeight(FontWeight.Medium)
-            .fontColor(PRIMARY)
-            .backgroundColor(SURFACE)
-            .borderRadius(14)
-            .border({ width: 1, color: '#F0C7C2' })
-            .onClick(() => {
-              this.confirmLogout();
-            })
-
-          Text('新闻事件通 · HarmonyOS 课程项目')
-            .fontSize(10)
-            .fontColor(TEXT_LIGHT)
-            .padding({ bottom: 20 })
+          ForEach(this.roleData().sections, (section: RoleSection) => {
+            this.sectionCard(section)
+          }, (section: RoleSection) => this.currentUser.roleCode + '-' + section.key)
         }
         .width('100%')
-        .padding({ left: 14, right: 14 })
+
+        Column({ space: 0 }) {
+          Text('工具与设置')
+            .fontSize(14)
+            .fontWeight(FontWeight.Bold)
+            .fontColor(TEXT_MAIN)
+            .width('100%')
+            .padding({ left: 4, bottom: 8 })
+          Row({ space: 12 }) {
+            Text('字').fontSize(13).fontColor(PRIMARY).width(34).height(34).textAlign(TextAlign.Center)
+              .backgroundColor(PRIMARY_SOFT).borderRadius(10)
+            Text('正文字号').fontSize(14).fontColor(TEXT_MAIN).layoutWeight(1)
+            Text(this.fontLabel + '  ›').fontSize(12).fontColor(TEXT_SUB)
+          }
+          .width('100%').padding({ top: 11, bottom: 11 }).onClick(() => {
+            this.showFontPicker();
+          })
+          Divider().color(DIVIDER)
+          Row({ space: 12 }) {
+            Text('铃').fontSize(13).fontColor(BLUE).width(34).height(34).textAlign(TextAlign.Center)
+              .backgroundColor('#EAF1FF').borderRadius(10)
+            Column({ space: 2 }) {
+              Text('事件进展通知').fontSize(14).fontColor(TEXT_MAIN)
+              Text('追踪事件有新进展时提醒').fontSize(10).fontColor(TEXT_SUB)
+            }
+            .alignItems(HorizontalAlign.Start).layoutWeight(1)
+            Toggle({ type: ToggleType.Switch, isOn: this.notificationEnabled })
+              .selectedColor(PRIMARY)
+              .onChange((isOn: boolean) => {
+                this.notificationEnabled = isOn;
+              })
+          }
+          .width('100%').padding({ top: 11, bottom: 11 })
+          Divider().color(DIVIDER)
+          Row({ space: 12 }) {
+            Text('i').fontSize(14).fontWeight(FontWeight.Bold).fontColor(SUCCESS).width(34).height(34)
+              .textAlign(TextAlign.Center).backgroundColor('#E8F7EF').borderRadius(10)
+            Text('关于新闻事件通').fontSize(14).fontColor(TEXT_MAIN).layoutWeight(1)
+            Text('v1.5  ›').fontSize(12).fontColor(TEXT_SUB)
+          }
+          .width('100%').padding({ top: 11, bottom: 11 }).onClick(() => {
+            router.pushUrl({ url: 'pages/AboutPage' });
+          })
+        }
+        .width('100%')
+        .padding({ left: 14, right: 14, top: 13, bottom: 5 })
+        .backgroundColor(SURFACE)
+        .borderRadius(17)
+        .border({ width: 1, color: DIVIDER })
+
+        Button('退出登录')
+          .width('100%').height(48).fontSize(15).fontWeight(FontWeight.Medium).fontColor(PRIMARY)
+          .backgroundColor(SURFACE).borderRadius(14).border({ width: 1, color: '#F0C7C2' })
+          .onClick(() => {
+            this.confirmLogout();
+          })
+        Text('新闻事件通 · HarmonyOS 课程项目')
+          .fontSize(10).fontColor(TEXT_LIGHT).padding({ bottom: 20 })
       }
       .width('100%')
+      .padding({ left: 14, right: 14 })
     }
     .width('100%')
     .height('100%')
