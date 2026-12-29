@@ -1,0 +1,10 @@
+loginMs=197
+headersMs=5217
+firstChunkMs=5217
+totalMs=5249
+chunks=2
+done=true
+answerChars=276
+citations=5
+sampleCitationId=49
+PASS backend SSE completed within 15s; slowness is not on backend or in SSE content

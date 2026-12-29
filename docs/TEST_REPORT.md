@@ -1,4 +1,4 @@
-# 测试与验收记录（1.1）
+# 测试与验收记录（1.2）
 
 测试日期：2026-12-29。测试环境：Windows 11、DevEco Studio 26.0.0.461、HarmonyOS SDK API 26.0.0、Node.js 24。
 
@@ -6,7 +6,7 @@
 
 - 命令：`powershell -ExecutionPolicy Bypass -File scripts\build.ps1`
 - 结果：`BUILD SUCCESSFUL`。
-- 版本：`1.1.0`（versionCode `1001000`）。
+- 版本：`1.2.0`（versionCode `1002000`）。
 - 产物：`entry/build/default/outputs/default/entry-default-unsigned.hap`，并复制到 `releases/NewsEventTong-debug-unsigned.hap`。
 - 资源编译、ArkTS 编译、打包与 PackingCheck 全部通过。未配置签名，因此产物为 unsigned；DevEco Studio 运行时可用自动签名。
 - 编译器仅保留课程指定 API（`router.pushUrl/getParams/back`、全局弹窗等）在 API 26 的弃用提示，没有 ArkTS 编译错误。
@@ -15,7 +15,7 @@
 
 命令：`powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Task test`
 
-结果：**Tests run: 17, Failure: 0, Error: 0, Pass: 17, Ignore: 0**。1.1 原始结果保存在 `reports/unit-test-result-1.1.txt`。
+结果：**Tests run: 19, Failure: 0, Error: 0, Pass: 19, Ignore: 0**。1.2 原始结果保存在 `reports/unit-test-result-1.2.txt`。
 
 | # | 用例 | 覆盖验收点 | 结果 |
 | --- | --- | --- | --- |
@@ -36,6 +36,8 @@
 | 15 | 热度排行按综合热度降序 | 轮播/排行热度入口 | PASS |
 | 16 | 观看历史勾选支持逐项切换 | 历史管理逐条选择 | PASS |
 | 17 | 观看历史只删除已勾选记录 | 历史管理按选中集合删除 | PASS |
+| 18 | AI流式响应解析出回答与引用来源 | SSE meta/delta 解析、引用与回答 | PASS |
+| 19 | AI流式完成事件可提前结束等待 | event:done 提前结束 | PASS |
 
 ## 2.1 版本 1.1 回归检查
 
@@ -49,6 +51,32 @@ PASS 1.1 history management supports per-item select, select-all, confirm, disab
 ```
 
 详细根因、修改与逐项复验见 `docs/RELEASE_1.1_REPORT.md`，原始输出见 `reports/verification-1.1.txt`。
+
+## 2.2 版本 1.2 回归检查
+
+命令：`node scripts\verify_1_2.js`
+
+```text
+PASS 1.2 arrows are anchored left/right and vertically centered; title has side gutters and arrows stay outside slide click area
+PASS 1.2 AI uses streaming SSE, done-aware completion, 15s hard timeout, request destroy and immediate marked mock fallback
+```
+
+命令：`node scripts\diagnose_ai_1_2.js`
+
+```text
+loginMs=123
+headersMs=4920
+firstChunkMs=4920
+totalMs=4948
+chunks=2
+done=true
+answerChars=258
+citations=5
+sampleCitationId=49
+PASS backend SSE completed within 15s; slowness is not on backend or in SSE content
+```
+
+详细根因、修改与复验见 `docs/RELEASE_1.2_REPORT.md`，原始输出见 `reports/verification-1.2.txt` 与 `reports/ai-diagnosis-1.2.txt`。
 
 ## 3. 真实后端集成验证
 
@@ -76,7 +104,7 @@ PASS AI SSE session=10, message=27, citations=5, answerChars=304
 | 搜索过滤 | 单元测试 #9 PASS | 待可运行设备完成点击验收 |
 | 下拉刷新 | `Refresh` 事件编译通过，在线/降级代码路径完整 | 待可运行设备完成手势验收 |
 | 事件筛选、详情时间线 | 单元测试 #12-#13 PASS；真实事件接口 PASS | 待可运行设备完成点击验收 |
-| AI 提问与引用 | 真实 SSE 集成 PASS；离线回答单元测试 PASS | 待可运行设备完成点击验收 |
+| AI 提问与引用 | 后端 SSE 4.948 秒完成并含 5 条引用；SSE 解析/完成标记单测 PASS；15 秒流式硬超时与立即降级编译通过 | 待可运行设备完成真实点击验收 |
 | 退出不可返回 | 退出代码执行 `AppStorage.clear`、`router.clear`、`replaceUrl`；登录页 `onBackPress` 拦截 | 待可运行设备完成系统返回键验收 |
 | 断网兜底 | 本地副本与降级分支编译通过；离线 AI 单元测试 PASS | 待可运行设备开启飞行模式验收 |
 

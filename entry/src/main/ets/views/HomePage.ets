@@ -134,7 +134,7 @@ export struct HomePage {
       }
       .alignItems(HorizontalAlign.Start)
       .width('100%')
-      .padding({ left: 16, right: 34, top: 38, bottom: 18 })
+      .padding({ left: 50, right: 50, top: 38, bottom: 18 })
       .linearGradient({ angle: 180, colors: [['#00000000', 0.0], ['#07101FCC', 0.60], ['#07101FEB', 1.0]] })
       .borderRadius(18)
     }
@@ -234,12 +234,13 @@ export struct HomePage {
 
         if (this.keyword.trim().length === 0) {
           ListItem() {
-            Stack({ alignContent: Alignment.Center }) {
+            RelativeContainer() {
               Swiper(this.bannerController) {
                 ForEach(this.news.slice(0, 8), (item: NewsItem) => {
                   this.carouselCard(item)
                 }, (item: NewsItem) => item.id.toString())
               }
+              .id('bannerSwiper')
               .autoPlay(true)
               .interval(3500)
               .loop(true)
@@ -247,8 +248,14 @@ export struct HomePage {
               .indicatorStyle({ color: '#FFFFFF66', selectedColor: PRIMARY })
               .padding({ left: 16, right: 16 })
               .height(208)
+              .width('100%')
+              .alignRules({
+                top: { anchor: '__container__', align: VerticalAlign.Top },
+                left: { anchor: '__container__', align: HorizontalAlign.Start }
+              })
 
               Button('‹')
+                .id('bannerPrevious')
                 .type(ButtonType.Circle)
                 .width(34)
                 .height(34)
@@ -258,8 +265,11 @@ export struct HomePage {
                 .fontColor('#FFFFFF')
                 .backgroundColor('#D914213D')
                 .border({ width: 1, color: '#66FFFFFF' })
-                .align(Alignment.TopStart)
-                .margin({ left: 24, top: 12 })
+                .alignRules({
+                  left: { anchor: '__container__', align: HorizontalAlign.Start },
+                  center: { anchor: '__container__', align: VerticalAlign.Center }
+                })
+                .margin({ left: 22 })
                 .zIndex(2)
                 .accessibilityText('上一张轮播图')
                 .onClick(() => {
@@ -267,6 +277,7 @@ export struct HomePage {
                 })
 
               Button('›')
+                .id('bannerNext')
                 .type(ButtonType.Circle)
                 .width(34)
                 .height(34)
@@ -276,8 +287,11 @@ export struct HomePage {
                 .fontColor('#FFFFFF')
                 .backgroundColor('#D914213D')
                 .border({ width: 1, color: '#66FFFFFF' })
-                .align(Alignment.TopEnd)
-                .margin({ right: 24, top: 12 })
+                .alignRules({
+                  right: { anchor: '__container__', align: HorizontalAlign.End },
+                  center: { anchor: '__container__', align: VerticalAlign.Center }
+                })
+                .margin({ right: 22 })
                 .zIndex(2)
                 .accessibilityText('下一张轮播图')
                 .onClick(() => {

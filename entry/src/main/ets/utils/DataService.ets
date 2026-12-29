@@ -16,22 +16,11 @@ import {
   User
 } from '../models/Models';
 import { MOCK_CATEGORIES, MOCK_EVENTS, MOCK_NEWS } from '../testdata/MockData';
+import { AI_REQUEST_TIMEOUT_MS } from '../constants/Constants';
 import { findDemoUser, localAiAnswer } from './AppLogic';
+import { parseAiStream } from './AiStreamParser';
 import { HttpClient } from './HttpClient';
 import { Logger } from './Logger';
-
-interface AiStreamMeta {
-  sessionId: number;
-  messageId: number;
-  mode: string;
-  model?: string;
-  citations?: AiCitation[];
-  noRelevantNews?: boolean;
-}
-
-interface AiStreamDelta {
-  delta: string;
-}
 
 export class NewsService {
   static async loadNews(categoryId: number = 0): Promise<DataResult<NewsItem[]>> {
@@ -126,44 +115,6 @@ function isRealToken(token: string): boolean {
   return token.length > 20 && token.indexOf('demo-') !== 0;
 }
 
-function parseAiStream(raw: string, question: string): AiReply {
-  const lines: string[] = raw.split(/\r?\n/);
-  let eventName: string = '';
-  let meta: AiStreamMeta | undefined = undefined;
-  let answer: string = '';
-  for (let index: number = 0; index < lines.length; index++) {
-    const line: string = lines[index];
-    if (line.indexOf('event:') === 0) {
-      eventName = line.substring(6).trim();
-    } else if (line.indexOf('data:') === 0) {
-      const dataText: string = line.substring(5).trim();
-      try {
-        if (eventName === 'meta') {
-          meta = JSON.parse(dataText) as AiStreamMeta;
-        } else if (eventName === 'delta') {
-          const delta: AiStreamDelta = JSON.parse(dataText) as AiStreamDelta;
-          answer += delta.delta;
-        }
-      } catch (error) {
-        Logger.warn('ignore invalid SSE data');
-      }
-    }
-  }
-  if (answer.length === 0 || meta === undefined) {
-    throw new Error('AI 流式响应为空');
-  }
-  return {
-    question: question,
-    answer: answer,
-    citations: meta.citations === undefined ? [] : meta.citations,
-    sessionId: meta.sessionId,
-    messageId: meta.messageId,
-    mode: meta.mode,
-    model: meta.model === undefined ? '在线模型' : meta.model,
-    offline: false
-  };
-}
-
 export class AiService {
   static async ask(question: string, sessionId: number, token: string): Promise<AiReply> {
     if (isRealToken(token)) {
@@ -172,14 +123,15 @@ export class AiService {
         if (sessionId > 0) {
           payload.sessionId = sessionId;
         }
-        const raw: string = await HttpClient.postText('/ai/chat/stream', payload, token, 35000);
+        const raw: string = await HttpClient.postEventStream(
+          '/ai/chat/stream', payload, token, AI_REQUEST_TIMEOUT_MS);
         return parseAiStream(raw, question);
       } catch (error) {
         Logger.warn('AI remote fallback: ' + JSON.stringify(error));
       }
     }
-    const newsResult: DataResult<NewsItem[]> = await NewsService.loadNews();
-    return localAiAnswer(question, newsResult.data);
+    // 在线请求超时或失败后立即使用随包数据兜底，不再等待第二次新闻网络请求。
+    return localAiAnswer(question, MOCK_NEWS);
   }
 
   static async loadSessions(token: string): Promise<AiSession[]> {

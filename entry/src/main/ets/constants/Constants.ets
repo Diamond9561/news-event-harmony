@@ -16,6 +16,7 @@ export const DIVIDER: string = '#E8ECF2';
 export const SUCCESS: string = '#159957';
 export const WARNING: string = '#E58B16';
 export const BLUE: string = '#246BFD';
+export const AI_REQUEST_TIMEOUT_MS: number = 15000;
 
 export class AppColors {
   static readonly primary: string = PRIMARY;

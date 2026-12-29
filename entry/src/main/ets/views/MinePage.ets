@@ -425,7 +425,7 @@ export struct MinePage {
                 .fontSize(14)
                 .fontColor(TEXT_MAIN)
                 .layoutWeight(1)
-              Text('v1.1  ›')
+              Text('v1.2  ›')
                 .fontSize(12)
                 .fontColor(TEXT_SUB)
             }

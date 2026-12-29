@@ -15,6 +15,7 @@ import {
   toggleSelectedId,
   validateLoginInput
 } from '../main/ets/utils/AppLogic';
+import { hasAiStreamDone, parseAiStream } from '../main/ets/utils/AiStreamParser';
 
 export default function localUnitTest() {
   describe('新闻事件通核心逻辑', () => {
@@ -153,6 +154,28 @@ export default function localUnitTest() {
       expect(remaining).assertContain(64);
       expect(remaining.indexOf(70)).assertEqual(-1);
       expect(remaining.indexOf(86)).assertEqual(-1);
+    });
+
+    it('AI流式响应解析出回答与引用来源', 0, () => {
+      const raw: string = 'event:meta\n' +
+        'data:{"sessionId":12,"messageId":31,"mode":"MODEL","model":"qwen-plus",' +
+        '"citations":[{"id":82,"title":"非洲光带","summary":"光伏援助","coverImage":"/a.webp",' +
+        '"sourceName":"经济日报","publishTime":"2026-10-15 09:15"}]}\n\n' +
+        'event:delta\ndata:{"delta":"算力枢纽"}\n\n' +
+        'event:delta\ndata:{"delta":"最新进展如下。"}\n\n' +
+        'event:done\ndata:{"done":true}\n';
+      const reply = parseAiStream(raw, '算力枢纽有什么最新进展？');
+      expect(reply.answer).assertEqual('算力枢纽最新进展如下。');
+      expect(reply.sessionId).assertEqual(12);
+      expect(reply.messageId).assertEqual(31);
+      expect(reply.citations.length).assertEqual(1);
+      expect(reply.citations[0].id).assertEqual(82);
+      expect(reply.offline).assertFalse();
+    });
+
+    it('AI流式完成事件可提前结束等待', 0, () => {
+      expect(hasAiStreamDone('event:delta\ndata:{"delta":"处理中"}\n')).assertFalse();
+      expect(hasAiStreamDone('event:done\ndata:{"done":true}\n')).assertTrue();
     });
   });
 }

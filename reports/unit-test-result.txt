@@ -33,4 +33,8 @@ test=观看历史勾选支持逐项切换
 result=Success
 test=观看历史只删除已勾选记录
 result=Success
-Tests run: 17, Failure: 0, Error: 0, Pass: 17, Ignore: 0
+test=AI流式响应解析出回答与引用来源
+result=Success
+test=AI流式完成事件可提前结束等待
+result=Success
+Tests run: 19, Failure: 0, Error: 0, Pass: 19, Ignore: 0

@@ -1,0 +1,2 @@
+PASS 1.2 arrows are anchored left/right and vertically centered; title has side gutters and arrows stay outside slide click area
+PASS 1.2 AI uses streaming SSE, done-aware completion, 15s hard timeout, request destroy and immediate marked mock fallback
