@@ -23,7 +23,10 @@ import { EventService, NewsService } from '../utils/DataService';
 import { LocalStore } from '../utils/LocalStore';
 import {
   buildRoleCenter,
+  filterReviewRecords,
   findRoleSection,
+  popSectionKey,
+  pushSectionKey,
   RoleCenterData,
   RoleChart,
   RoleChartItem,
@@ -36,6 +39,7 @@ import {
 
 const IMPORT_FILTERS: string[] = ['全部', '成功', '重复', '失败'];
 const OPERATION_FILTERS: string[] = ['全部', '发布', '修改', '审核', '删除', '登录'];
+const REVIEW_FILTERS: string[] = ['全部', '已通过', '已驳回', '待办'];
 
 @CustomDialog
 struct RejectReasonDialog {
@@ -115,7 +119,11 @@ struct RoleCenterPage {
   @State selectedCategory: string = '全部';
   @State selectedImportStatus: string = '全部';
   @State selectedOperationType: string = '全部';
+  @State selectedReviewStatus: string = '全部';
+  @State reviewKeyword: string = '';
+  @State sectionHistory: string[] = [];
   private pageTitle: string = '个人中心';
+  private titleHistory: string[] = [];
   private rejectNewsId: number = 0;
   private rejectController: CustomDialogController = new CustomDialogController({
     builder: RejectReasonDialog({
@@ -138,6 +146,31 @@ struct RoleCenterPage {
     }
     this.refreshSection();
     this.loadData();
+  }
+
+  onBackPress(): boolean {
+    if (this.sectionHistory.length > 0) {
+      this.handleBack();
+      return true;
+    }
+    return false;
+  }
+
+  private handleBack(): void {
+    if (this.sectionHistory.length === 0) {
+      router.back();
+      return;
+    }
+    const previousKey: string = this.sectionHistory[this.sectionHistory.length - 1];
+    this.sectionHistory = popSectionKey(this.sectionHistory);
+    const previousTitle: string = this.titleHistory.length > 0 ? this.titleHistory.pop() as string :
+      this.roleData.heading;
+    const target: RoleSection | undefined = findRoleSection(this.roleData, previousKey);
+    if (target !== undefined) {
+      this.section = target;
+      this.sectionKey = target.key;
+      this.pageTitle = previousTitle;
+    }
   }
 
   private refreshSection(): void {
@@ -175,12 +208,13 @@ struct RoleCenterPage {
   private openMetric(metric: RoleMetric): void {
     const target: RoleSection | undefined = findRoleSection(this.roleData, metric.targetKey);
     if (target !== undefined) {
+      if (target.key !== this.section.key) {
+        this.sectionHistory = pushSectionKey(this.sectionHistory, this.section.key);
+        this.titleHistory.push(this.pageTitle);
+      }
       this.section = target;
       this.sectionKey = target.key;
       this.pageTitle = metric.label;
-      this.selectedCategory = '全部';
-      this.selectedImportStatus = '全部';
-      this.selectedOperationType = '全部';
     }
   }
 
@@ -239,17 +273,21 @@ struct RoleCenterPage {
   }
 
   private visibleRecords(): RoleRecord[] {
+    let records: RoleRecord[] = this.section.records;
     if (this.section.kind === 'editor-manuscripts' && this.selectedCategory !== '全部') {
-      return this.section.records.filter((record: RoleRecord) => record.categoryName === this.selectedCategory);
+      records = records.filter((record: RoleRecord) => record.categoryName === this.selectedCategory);
     }
     if (this.section.kind === 'editor-imports' && this.selectedImportStatus !== '全部') {
-      return this.section.records.filter((record: RoleRecord) => record.badge === this.selectedImportStatus);
+      records = records.filter((record: RoleRecord) => record.badge === this.selectedImportStatus);
     }
     if (this.section.kind === 'audit-log' && this.selectedOperationType !== '全部') {
-      return this.section.records.filter((record: RoleRecord) =>
+      records = records.filter((record: RoleRecord) =>
         record.operationType === this.selectedOperationType);
     }
-    return this.section.records;
+    if (this.roleCode === 'REVIEWER' && this.section.key === 'records') {
+      records = filterReviewRecords(records, this.selectedReviewStatus, this.reviewKeyword);
+    }
+    return records;
   }
 
   private editorCategories(): string[] {
@@ -295,6 +333,7 @@ struct RoleCenterPage {
       .fontWeight(active ? FontWeight.Bold : FontWeight.Regular)
       .fontColor(active ? '#FFFFFF' : TEXT_SUB)
       .backgroundColor(active ? PRIMARY : '#EEF1F6')
+      .border({ width: 1, color: active ? PRIMARY : '#E1E6EE' })
       .padding({ left: 11, right: 11, top: 6, bottom: 6 })
       .borderRadius(10)
       .margin({ right: 7 })
@@ -376,6 +415,52 @@ struct RoleCenterPage {
       .width('100%')
     }
     .width('100%')
+  }
+
+  @Builder
+  reviewFilterBar() {
+    Column({ space: 9 }) {
+      Scroll() {
+        Row() {
+          ForEach(REVIEW_FILTERS, (status: string) => {
+            this.filterChip(status, this.selectedReviewStatus === status, () => {
+              this.selectedReviewStatus = status;
+            })
+          }, (status: string) => 'review-filter-' + status)
+        }
+      }
+      .scrollable(ScrollDirection.Horizontal)
+      .scrollBar(BarState.Off)
+      .width('100%')
+
+      Search({ value: this.reviewKeyword, placeholder: '搜索审核记录标题' })
+        .width('100%')
+        .height(44)
+        .textFont({ size: 14 })
+        .placeholderColor(TEXT_SUB)
+        .backgroundColor('#F3F5F9')
+        .borderRadius(12)
+        .onChange((value: string) => {
+          this.reviewKeyword = value;
+        })
+
+      Row() {
+        Text('审核记录')
+          .fontSize(12)
+          .fontWeight(FontWeight.Bold)
+          .fontColor(TEXT_SUB)
+        Blank()
+        Text('筛选结果 ' + this.visibleRecords().length.toString() + ' 条')
+          .fontSize(11)
+          .fontColor(PRIMARY)
+      }
+      .width('100%')
+    }
+    .width('100%')
+    .padding(12)
+    .backgroundColor(SURFACE)
+    .borderRadius(14)
+    .border({ width: 1, color: DIVIDER })
   }
 
   @Builder
@@ -666,7 +751,10 @@ struct RoleCenterPage {
         subtitle: this.roleData.heading,
         badgeText: this.visibleRecords().length.toString() + ' 条',
         badgeColor: PRIMARY,
-        badgeBackground: PRIMARY_SOFT
+        badgeBackground: PRIMARY_SOFT,
+        onBack: (): void => {
+          this.handleBack();
+        }
       })
 
       if (this.loading) {
@@ -703,6 +791,9 @@ struct RoleCenterPage {
             .padding({ top: 2 })
             this.auditFilterBar()
           }
+          if (this.roleCode === 'REVIEWER' && this.section.key === 'records') {
+            this.reviewFilterBar()
+          }
 
           if (this.section.kind === 'stats') {
             Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.SpaceBetween }) {
@@ -727,7 +818,8 @@ struct RoleCenterPage {
             Column({ space: 10 }) {
               Text('暂无记录').fontSize(19).fontWeight(FontWeight.Bold).fontColor(TEXT_MAIN)
               Text(this.section.kind === 'editor-manuscripts' || this.section.kind === 'editor-imports' ||
-                this.section.kind === 'audit-log' ? '当前筛选条件下没有记录，请切换标签。' : this.section.emptyText)
+                this.section.kind === 'audit-log' || (this.roleCode === 'REVIEWER' && this.section.key === 'records') ?
+                '当前筛选条件下没有记录，请切换标签或搜索词。' : this.section.emptyText)
                 .fontSize(13).fontColor(TEXT_SUB).lineHeight(20)
                 .textAlign(TextAlign.Center).width('82%')
             }

@@ -1,25 +1,25 @@
-> hvigor [32mFinished :entry:default@PreBuild... after 99 ms [39m
+> hvigor [32mFinished :entry:default@PreBuild... after 112 ms [39m
 > hvigor [32mFinished :entry:default@CreateModuleInfo... after 1 ms [39m
 > hvigor [32mUP-TO-DATE :entry:default@GenerateMetadata...  [39m
 > hvigor [32mFinished :entry:default@ConfigureCmake... after 1 ms [39m
-> hvigor [32mFinished :entry:default@MergeProfile... after 5 ms [39m
+> hvigor [32mFinished :entry:default@MergeProfile... after 6 ms [39m
 > hvigor [32mFinished :entry:default@CreateBuildProfile... after 2 ms [39m
 > hvigor [32mFinished :entry:default@PreCheckSyscap... after 1 ms [39m
-> hvigor [32mUP-TO-DATE :entry:default@GeneratePkgContextInfo...  [39m
+> hvigor [32mFinished :entry:default@GeneratePkgContextInfo... after 6 ms [39m
 > hvigor [32mFinished :entry:default@GeneratePkgSdkInfo... after 2 ms [39m
 > hvigor [32mFinished :entry:default@ProcessIntegratedHsp... after 1 ms [39m
 > hvigor [32mFinished :entry:default@BuildNativeWithCmake... after 1 ms [39m
-> hvigor [32mFinished :entry:default@MakePackInfo... after 3 ms [39m
+> hvigor [32mFinished :entry:default@MakePackInfo... after 4 ms [39m
 > hvigor [32mFinished :entry:default@SyscapTransform... after 10 ms [39m
-> hvigor [32mFinished :entry:default@ProcessProfile... after 150 ms [39m
-> hvigor [32mUP-TO-DATE :entry:default@ProcessRouterMap...  [39m
-> hvigor [32mUP-TO-DATE :entry:default@ProcessShareConfig...  [39m
+> hvigor [32mFinished :entry:default@ProcessProfile... after 152 ms [39m
+> hvigor [32mFinished :entry:default@ProcessRouterMap... after 4 ms [39m
+> hvigor [32mFinished :entry:default@ProcessShareConfig... after 2 ms [39m
 > hvigor [32mFinished :entry:default@ProcessStartupConfig... after 2 ms [39m
 > hvigor [32mFinished :entry:default@BuildNativeWithNinja... after 1 ms [39m
-> hvigor [32mUP-TO-DATE :entry:default@ProcessResource...  [39m
-> hvigor [32mUP-TO-DATE :entry:default@GenerateLoaderJson...  [39m
+> hvigor [32mFinished :entry:default@ProcessResource... after 4 ms [39m
+> hvigor [32mFinished :entry:default@GenerateLoaderJson... after 10 ms [39m
 > hvigor [32mUP-TO-DATE :entry:default@ProcessLibs...  [39m
-> hvigor [32mFinished :entry:default@CompileResource... after 245 ms [39m
+> hvigor [32mFinished :entry:default@CompileResource... after 251 ms [39m
 > hvigor [32mUP-TO-DATE :entry:default@DoNativeStrip...  [39m
 > hvigor [32mFinished :entry:default@BuildJS... after 2 ms [39m
 > hvigor [32mUP-TO-DATE :entry:default@CacheNativeLibs...  [39m
@@ -281,37 +281,40 @@ WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/L
 WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/ListPage.ets:115:12
  'back' has been deprecated.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:133:44
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:141:44
  'getParams' has been deprecated.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:168:14
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:161:14
+ 'back' has been deprecated.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:201:14
  'pushUrl' has been deprecated.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:168:14
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:201:14
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:171:14
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:204:14
  'pushUrl' has been deprecated.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:171:14
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:204:14
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:188:5
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:222:5
  'AlertDialog' has been deprecated.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:188:17
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:222:17
  'show' has been deprecated.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:213:20
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:247:20
  'showToast' has been deprecated.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:213:20
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:247:20
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:217:18
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:251:18
  'showToast' has been deprecated.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:217:18
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:251:18
  Function may throw exceptions. Special handling is required.
 
 WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/HistoryManagePage.ets:88:5
@@ -336,14 +339,14 @@ WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/H
  'back' has been deprecated.
 
 
-> hvigor [32mFinished :entry:default@CompileArkTS... after 3 s 261 ms [39m
+> hvigor [32mFinished :entry:default@CompileArkTS... after 3 s 781 ms [39m
 > hvigor [32mFinished :entry:default@GeneratePkgModuleJson... after 2 ms [39m
 > hvigor [32mFinished :entry:default@ProcessCompiledResources... after 1 ms [39m
-> hvigor [32mFinished :entry:default@PackageHap... after 388 ms [39m
-> hvigor [32mFinished :entry:default@PackingCheck... after 4 ms [39m
+> hvigor [32mFinished :entry:default@PackageHap... after 412 ms [39m
+> hvigor [32mFinished :entry:default@PackingCheck... after 5 ms [39m
 > hvigor WARN: Will skip sign 'hos_hap'. No signingConfigs profile is configured in current project.
              If needed, configure the signingConfigs in F:\Harmony_NewsEventManagement\build-profile.json5.
 > hvigor [32mFinished :entry:default@SignHap... after 2 ms [39m
 > hvigor [32mFinished :entry:default@CollectDebugSymbol... after 1 ms [39m
 > hvigor [32mFinished :entry:assembleHap... after 1 ms [39m
-> hvigor [32mBUILD SUCCESSFUL in 7 s 371 ms [39m
+> hvigor [32mBUILD SUCCESSFUL in 8 s 48 ms [39m

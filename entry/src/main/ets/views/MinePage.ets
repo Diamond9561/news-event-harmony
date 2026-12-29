@@ -85,18 +85,18 @@ export struct MinePage {
 
   private headerBackground(): string {
     if (this.currentUser.roleCode === 'EDITOR') {
-      return '#EAF8EF';
+      return '#D5F0E0';
     }
     if (this.currentUser.roleCode === 'REVIEWER') {
-      return '#FFF4E3';
+      return '#FFE7C4';
     }
     if (this.currentUser.roleCode === 'ANALYST') {
-      return '#F2ECFF';
+      return '#E4D8FF';
     }
     if (this.currentUser.roleCode === 'ADMIN') {
-      return '#EDF3F8';
+      return '#DCE8F2';
     }
-    return '#EAF3FF';
+    return '#D6E8FF';
   }
 
   private headerAccent(): string {
@@ -417,7 +417,7 @@ export struct MinePage {
             Text('i').fontSize(14).fontWeight(FontWeight.Bold).fontColor(SUCCESS).width(34).height(34)
               .textAlign(TextAlign.Center).backgroundColor('#E8F7EF').borderRadius(10)
             Text('关于新闻事件通').fontSize(14).fontColor(TEXT_MAIN).layoutWeight(1)
-            Text('v1.7  ›').fontSize(12).fontColor(TEXT_SUB)
+            Text('v1.8  ›').fontSize(12).fontColor(TEXT_SUB)
           }
           .width('100%').padding({ top: 11, bottom: 11 }).onClick(() => {
             router.pushUrl({ url: 'pages/AboutPage' });

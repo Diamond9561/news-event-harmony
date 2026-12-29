@@ -662,3 +662,24 @@ export function findRoleSection(data: RoleCenterData, key: string): RoleSection 
 export function visibleRoleSections(data: RoleCenterData): RoleSection[] {
   return data.sections.filter((item: RoleSection) => item.key.indexOf('metric-') !== 0);
 }
+
+export function filterReviewRecords(records: RoleRecord[], status: string, keyword: string): RoleRecord[] {
+  let result: RoleRecord[] = records;
+  if (status !== '全部') {
+    const targetBadge: string = status === '待办' ? '待审核' : status;
+    result = result.filter((record: RoleRecord) => record.badge === targetBadge);
+  }
+  const query: string = keyword.trim().toLowerCase();
+  if (query.length > 0) {
+    result = result.filter((record: RoleRecord) => record.title.toLowerCase().indexOf(query) >= 0);
+  }
+  return result;
+}
+
+export function pushSectionKey(history: string[], currentKey: string): string[] {
+  return history.concat([currentKey]);
+}
+
+export function popSectionKey(history: string[]): string[] {
+  return history.length > 0 ? history.slice(0, history.length - 1) : [];
+}

@@ -69,4 +69,8 @@ test=稿件与导入列表具备顶部小表和分类状态标签数据
 result=Success
 test=管理员操作记录使用审计日志并具备五类型小表
 result=Success
-Tests run: 35, Failure: 0, Error: 0, Pass: 35, Ignore: 0
+test=审核记录支持状态标签与标题搜索
+result=Success
+test=角色页下钻使用可回退的 section 历史栈
+result=Success
+Tests run: 37, Failure: 0, Error: 0, Pass: 37, Ignore: 0

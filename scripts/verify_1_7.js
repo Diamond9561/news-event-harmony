@@ -20,7 +20,7 @@ function verifySources() {
   const page = fs.readFileSync(path.join(ets, 'pages', 'RoleCenterPage.ets'), 'utf8');
   const role = fs.readFileSync(path.join(ets, 'utils', 'RoleCenter.ets'), 'utf8');
 
-  const colors = ['#EAF3FF', '#EAF8EF', '#FFF4E3', '#F2ECFF', '#EDF3F8'];
+  const colors = ['#D6E8FF', '#D5F0E0', '#FFE7C4', '#E4D8FF', '#DCE8F2'];
   colors.forEach(color => assert(mine.includes(color), `role header color missing: ${color}`));
   assert(mine.includes('.backgroundColor(this.headerBackground())') && mine.includes('.borderRadius(22)'),
     'header is not a symmetric light rounded card');

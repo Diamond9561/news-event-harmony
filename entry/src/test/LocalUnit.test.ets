@@ -24,7 +24,10 @@ import {
 import { applyEventImageFix, applyNewsImageFix, NEWS_IMAGE_FIXES } from '../main/ets/utils/ImageAudit';
 import {
   buildRoleCenter,
+  filterReviewRecords,
   findRoleSection,
+  popSectionKey,
+  pushSectionKey,
   RoleCenterData,
   RoleChart,
   RoleChartItem,
@@ -443,6 +446,35 @@ export default function localUnitTest() {
       expect(operations?.kind).assertEqual('audit-log');
       expect(operations?.metrics.map((item: RoleMetric) => item.label).join(',')).assertEqual('发布,修改,审核,删除,登录');
       operations?.metrics.forEach((metric: RoleMetric) => expect(metric.value).assertEqual(2));
+    });
+
+    it('审核记录支持状态标签与标题搜索', 0, () => {
+      const data: RoleCenterData = buildRoleCenter('REVIEWER', MOCK_NEWS, MOCK_EVENTS, [], []);
+      const records: RoleRecord[] = findRoleSection(data, 'records')?.records ?? [];
+      const approved: RoleRecord[] = filterReviewRecords(records, '已通过', '');
+      const rejected: RoleRecord[] = filterReviewRecords(records, '已驳回', '');
+      const pending: RoleRecord[] = filterReviewRecords(records, '待办', '');
+      expect(approved.length > 0 && rejected.length > 0 && pending.length === 2).assertTrue();
+      expect(approved.every((record: RoleRecord) => record.badge === '已通过')).assertTrue();
+      expect(rejected.every((record: RoleRecord) => record.badge === '已驳回')).assertTrue();
+      expect(pending.every((record: RoleRecord) => record.badge === '待审核')).assertTrue();
+      const keyword: string = records[0].title.substring(0, Math.min(5, records[0].title.length));
+      const searched: RoleRecord[] = filterReviewRecords(records, '全部', keyword);
+      expect(searched.length > 0).assertTrue();
+      expect(searched.every((record: RoleRecord) => record.title.indexOf(keyword) >= 0)).assertTrue();
+    });
+
+    it('角色页下钻使用可回退的 section 历史栈', 0, () => {
+      let history: string[] = [];
+      history = pushSectionKey(history, 'stats');
+      history = pushSectionKey(history, 'metric-editor-rejected');
+      expect(history.length).assertEqual(2);
+      expect(history[history.length - 1]).assertEqual('metric-editor-rejected');
+      history = popSectionKey(history);
+      expect(history.length).assertEqual(1);
+      expect(history[0]).assertEqual('stats');
+      history = popSectionKey(history);
+      expect(history.length).assertEqual(0);
     });
   });
 }

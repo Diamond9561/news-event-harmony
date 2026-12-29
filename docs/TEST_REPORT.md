@@ -1,4 +1,4 @@
-# 测试与验收记录（1.7）
+# 测试与验收记录（1.8）
 
 测试日期：2026-12-29。测试环境：Windows 11、DevEco Studio 26.0.0.461、HarmonyOS SDK API 26.0.0、Node.js 24。
 
@@ -6,7 +6,7 @@
 
 - 命令：`powershell -ExecutionPolicy Bypass -File scripts\build.ps1`
 - 结果：`BUILD SUCCESSFUL`。
-- 版本：`1.7.0`（versionCode `1007000`）。
+- 版本：`1.8.0`（versionCode `1008000`）。
 - 产物：`entry/build/default/outputs/default/entry-default-unsigned.hap`，并复制到 `releases/NewsEventTong-debug-unsigned.hap`。
 - 资源编译、ArkTS 编译、打包与 PackingCheck 全部通过。未配置签名，因此产物为 unsigned；DevEco Studio 运行时可用自动签名。
 - 编译器仅保留课程指定 API（`router.pushUrl/getParams/back`、全局弹窗等）在 API 26 的弃用提示，没有 ArkTS 编译错误。
@@ -15,7 +15,7 @@
 
 命令：`powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Task test`
 
-结果：**Tests run: 35, Failure: 0, Error: 0, Pass: 35, Ignore: 0**。1.7 原始结果保存在 `reports/unit-test-result-1.7.txt`。
+结果：**Tests run: 37, Failure: 0, Error: 0, Pass: 37, Ignore: 0**。1.8 原始结果保存在 `reports/unit-test-result-1.8.txt`。
 
 | # | 用例 | 覆盖验收点 | 结果 |
 | --- | --- | --- | --- |
@@ -54,6 +54,8 @@
 | 33 | 审核记录混排通过驳回待办且意见逐条不同 | 审核混排与独立意见 | PASS |
 | 34 | 稿件与导入列表具备顶部小表和分类状态标签数据 | 编辑/导入筛选数据 | PASS |
 | 35 | 管理员操作记录使用审计日志并具备五类型小表 | 管理员审计日志 | PASS |
+| 36 | 审核记录支持状态标签与标题搜索 | 审核标签与搜索组合过滤 | PASS |
+| 37 | 角色页下钻使用可回退的 section 历史栈 | 页内返回与筛选保留基础 | PASS |
 
 ## 2.1 版本 1.1 回归检查
 
@@ -172,6 +174,19 @@ PASS 1.7 role list counters and tag filter source counts are consistent
 ```
 
 逐条报告见 `docs/RELEASE_1.7_REPORT.md`，角色细节见 `docs/ROLE_CENTER_1.7_REPORT.md`。
+
+## 2.8 版本 1.8 逐条校验
+
+命令：`node scripts\verify_1_8.js`
+
+```text
+PASS 1.8 deepened five role headers, reviewer red tags/search, red selected chips and preserved filter state
+PASS 1.8 internal section history handles header back and system back to originating stats/list page
+REVIEW tags source 全部=82,已通过=73,已驳回=7,待办=2
+PASS 1.8 review tag counts match the mixed record dataset
+```
+
+逐条报告见 `docs/RELEASE_1.8_REPORT.md`，角色细节见 `docs/ROLE_CENTER_1.8_REPORT.md`。
 
 ## 3. 真实后端集成验证
 

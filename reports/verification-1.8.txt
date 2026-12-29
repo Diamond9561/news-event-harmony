@@ -1,0 +1,4 @@
+PASS 1.8 deepened five role headers, reviewer red tags/search, red selected chips and preserved filter state);
+PASS 1.8 internal section history handles header back and system back to originating stats/list page
+REVIEW tags source 全部=82,已通过=73,已驳回=7,待办=2
+PASS 1.8 review tag counts match the mixed record dataset
