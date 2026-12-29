@@ -37,4 +37,10 @@ test=AI流式响应解析出回答与引用来源
 result=Success
 test=AI流式完成事件可提前结束等待
 result=Success
-Tests run: 19, Failure: 0, Error: 0, Pass: 19, Ignore: 0
+test=数据页分类占比与新闻总数一致
+result=Success
+test=数据页事件状态统计覆盖四态且总数一致
+result=Success
+test=数据页Top10降序且中国国际数量守恒
+result=Success
+Tests run: 22, Failure: 0, Error: 0, Pass: 22, Ignore: 0

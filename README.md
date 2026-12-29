@@ -1,8 +1,8 @@
 # 新闻事件通（HarmonyOS）
 
-「新闻事件通」是鸿蒙开发课程项目的移动端应用，复用 Web 版新闻事件管理系统的 Spring Boot 后端，采用 ArkTS 声明式 UI 与 Stage 模型开发。应用覆盖登录、首页轮播与新闻列表、九分类与新闻资讯、事件追踪、AI 问答、五角色个人中心、新闻详情、事件详情、收藏与观看历史等完整流程。
+「新闻事件通」是鸿蒙开发课程项目的移动端应用，复用 Web 版新闻事件管理系统的 Spring Boot 后端，采用 ArkTS 声明式 UI 与 Stage 模型开发。应用覆盖登录、首页轮播与新闻列表、九分类与新闻资讯、事件追踪、数据洞察、五角色个人中心、新闻详情、事件详情、收藏与观看历史等完整流程。
 
-当前版本：**1.2.0**。本版把首页轮播左右箭头固定到卡片左右两侧并垂直居中，为标题预留两侧安全区；AI 问答改用可取消的流式 HTTP 读取，完成事件可提前结束等待，15 秒无完整结果会自动销毁请求并立即降级为带离线标记的本地回答。
+当前版本：**1.3.0**。本版把轮播左右箭头调整为半透明背景、贴边且按 196vp 卡片精确垂直居中；第四个页签由 AI 问答替换为数据页，展示新闻分类占比、事件状态、热度 Top10 以及中国/国际占比。
 
 ## 快速开始
 
@@ -25,23 +25,23 @@
 
 ```text
 entry/src/main/ets/
-├── components/       CoverImage、NewsCard、EventCard、ImagePreviewDialog
+├── components/       CoverImage、NewsCard、EventCard、ImagePreviewDialog、PageHeader
 ├── constants/        后端地址、图片域、AppStorage key 与主题色
 ├── entryability/     UIAbility 入口，初始化 relationalStore
 ├── models/           User、NewsItem、EventItem、AiMessage 等接口与泛型响应
-├── pages/            Index、MainPage、新闻/事件详情、排行、列表、关于
+├── pages/            Index、MainPage、新闻/事件详情、排行、列表、历史管理、关于
 ├── testdata/         27 条新闻、10 个事件、10 个分类的真实响应副本
-├── utils/            HTTP、业务服务、纯逻辑、本地数据库、hilog
-└── views/            HomePage、CategoryPage、EventPage、AiPage、MinePage
+├── utils/            HTTP、业务服务、数据统计 Analytics、纯逻辑、本地数据库、hilog
+└── views/            HomePage、CategoryPage、EventPage、DataPage、MinePage
 ```
 
 ## 主要功能
 
-- **首页**：`Search` 实时过滤、8 条 `Swiper` 自动轮播、左右垂直居中且循环翻页的箭头、新闻列表、已看过标记、下拉 `Refresh`、热度排行入口和 `swipeAction` 侧滑隐藏。
+- **首页**：`Search` 实时过滤、8 条 `Swiper` 自动轮播、半透明背景的左右贴边箭头（按 196vp 卡片垂直居中并支持循环翻页）、新闻列表、已看过标记、下拉 `Refresh`、热度排行入口和 `swipeAction` 侧滑隐藏。
 - **分类**：横向页签包含“新闻资讯”与九个分类，切换后立即显示对应新闻。
 - **新闻详情**：标题、来源、时间、摘要、正文、要点、相关新闻和固定操作栏；封面与正文图均可点击后通过 `CustomDialog` 放大；点赞带动画，收藏写入本地数据库。
 - **事件**：四种状态以不同颜色标记并支持筛选；事件详情由 `router.getParams()` 取得 id 后用 `find` 定位事件，展示背景、最新进展、时间线和可点击的关联新闻。
-- **AI 问答**：用 `requestInStream` 读取后端 SSE，实时监听分片与完成事件，解析会话号、增量回答与引用新闻；15 秒硬超时会销毁请求并立即显示带“离线/本地模拟回答”标记的来源型回答。支持历史会话、新建对话、清空当前、反馈和快捷问题。
+- **数据**：第四个页签展示新闻资讯汇总与九个分类的横向条形图、四种事件状态数量、热度排行 Top10、中国/国际占比；条形图通过 `animateTo` 生长，数据优先后端接口，失败使用随包真实副本，Top10 可进入新闻详情。
 - **我的**：由 `@StorageProp('my-user')` 读取五角色用户；`GridRow` 导航、字号选择器、通知 `Toggle`、观看历史管理、关于页和退出登录。历史管理页支持逐条勾选、全选、确认清除，并同步删除 `relationalStore` 中的记录。退出会清空 `AppStorage`、清理路由并替换到登录页。
 
 ## 构建与验证
@@ -61,11 +61,8 @@ node scripts\verify_api.js
 # 1.1 四项修复的结构、对比度与交互约束回归检查
 node scripts\verify_1_1.js
 
-# 1.2 轮播定位与 AI 流式超时回归检查
-node scripts\verify_1_2.js
-
-# 诊断后端 SSE 各阶段耗时（实测应小于 15 秒）
-node scripts\diagnose_ai_1_2.js
+# 1.3 轮播样式与数据页统计回归检查（含真实接口数字核对）
+node scripts\verify_1_3.js
 
 # 从真实后端重新生成 testdata（可选）
 node scripts\generate_mock.js
@@ -73,7 +70,7 @@ node scripts\generate_mock.js
 
 `scripts/build.ps1` 会在被忽略的 `.build-sdk` 目录建立最小 SDK 工具链覆盖层，避免 DevEco 26.0.0.461 在部分 Windows 环境中因 `restool` 找不到图像转码 DLL 而构建失败；不需要修改 DevEco 安装目录。也可以在 DevEco Studio 中直接构建。
 
-最新结果见 [1.2 修复报告](docs/RELEASE_1.2_REPORT.md)、[1.1 修复报告](docs/RELEASE_1.1_REPORT.md)、[测试报告](docs/TEST_REPORT.md)、[实验对应表](docs/EXPERIMENT_MAPPING.md) 与 [运行截图说明](screenshots/README.md)。
+最新结果见 [1.3 修复报告](docs/RELEASE_1.3_REPORT.md)、[1.2 修复报告](docs/RELEASE_1.2_REPORT.md)、[1.1 修复报告](docs/RELEASE_1.1_REPORT.md)、[测试报告](docs/TEST_REPORT.md)、[实验对应表](docs/EXPERIMENT_MAPPING.md) 与 [运行截图说明](screenshots/README.md)。
 
 ## 数据与状态约定
 
@@ -82,4 +79,4 @@ node scripts\generate_mock.js
 - 后端返回的相对图片路径统一由 `CoverImage` 拼接图片域名；加载失败时显示应用内置的渐变占位图。
 - 模拟数据来自真实接口响应而非人工模板：新闻保留标题、摘要、正文、两张图片、分类、事件和统计字段；事件保留背景、进展、状态、时间和图片字段。
 
-本项目只做本地实现与验证，未执行 Git 推送。
+每个版本完成构建、测试与报告后提交并推送至 `main` 分支。

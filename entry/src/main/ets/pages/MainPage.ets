@@ -1,6 +1,6 @@
 import { PAGE_BG, PRIMARY, SURFACE, TEXT_LIGHT, TEXT_SUB } from '../constants/Constants';
-import { AiPage } from '../views/AiPage';
 import { CategoryPage } from '../views/CategoryPage';
+import { DataPage } from '../views/DataPage';
 import { EventPage } from '../views/EventPage';
 import { HomePage } from '../views/HomePage';
 import { MinePage } from '../views/MinePage';
@@ -50,9 +50,9 @@ struct MainPage {
       .tabBar(this.tabBarBuilder(2, '事件', '事'))
 
       TabContent() {
-        AiPage()
+        DataPage()
       }
-      .tabBar(this.tabBarBuilder(3, 'AI问答', 'AI'))
+      .tabBar(this.tabBarBuilder(3, '数据', '数'))
 
       TabContent() {
         MinePage()

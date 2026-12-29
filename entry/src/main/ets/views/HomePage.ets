@@ -247,7 +247,7 @@ export struct HomePage {
               .indicator(true)
               .indicatorStyle({ color: '#FFFFFF66', selectedColor: PRIMARY })
               .padding({ left: 16, right: 16 })
-              .height(208)
+              .height(196)
               .width('100%')
               .alignRules({
                 top: { anchor: '__container__', align: VerticalAlign.Top },
@@ -263,13 +263,13 @@ export struct HomePage {
                 .fontSize(24)
                 .fontWeight(FontWeight.Bold)
                 .fontColor('#FFFFFF')
-                .backgroundColor('#D914213D')
+                .backgroundColor('#8014213D')
                 .border({ width: 1, color: '#66FFFFFF' })
                 .alignRules({
                   left: { anchor: '__container__', align: HorizontalAlign.Start },
-                  center: { anchor: '__container__', align: VerticalAlign.Center }
+                  top: { anchor: '__container__', align: VerticalAlign.Top }
                 })
-                .margin({ left: 22 })
+                .margin({ left: 12, top: 81 })
                 .zIndex(2)
                 .accessibilityText('上一张轮播图')
                 .onClick(() => {
@@ -285,13 +285,13 @@ export struct HomePage {
                 .fontSize(24)
                 .fontWeight(FontWeight.Bold)
                 .fontColor('#FFFFFF')
-                .backgroundColor('#D914213D')
+                .backgroundColor('#8014213D')
                 .border({ width: 1, color: '#66FFFFFF' })
                 .alignRules({
                   right: { anchor: '__container__', align: HorizontalAlign.End },
-                  center: { anchor: '__container__', align: VerticalAlign.Center }
+                  top: { anchor: '__container__', align: VerticalAlign.Top }
                 })
-                .margin({ right: 22 })
+                .margin({ right: 12, top: 81 })
                 .zIndex(2)
                 .accessibilityText('下一张轮播图')
                 .onClick(() => {
@@ -299,7 +299,7 @@ export struct HomePage {
                 })
             }
             .width('100%')
-            .height(208)
+            .height(196)
           }
 
           ListItem() {

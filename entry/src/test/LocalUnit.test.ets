@@ -16,6 +16,11 @@ import {
   validateLoginInput
 } from '../main/ets/utils/AppLogic';
 import { hasAiStreamDone, parseAiStream } from '../main/ets/utils/AiStreamParser';
+import {
+  buildDashboard,
+  DashboardAnalytics,
+  StatusAnalytics
+} from '../main/ets/utils/Analytics';
 
 export default function localUnitTest() {
   describe('新闻事件通核心逻辑', () => {
@@ -176,6 +181,41 @@ export default function localUnitTest() {
     it('AI流式完成事件可提前结束等待', 0, () => {
       expect(hasAiStreamDone('event:delta\ndata:{"delta":"处理中"}\n')).assertFalse();
       expect(hasAiStreamDone('event:done\ndata:{"done":true}\n')).assertTrue();
+    });
+
+    it('数据页分类占比与新闻总数一致', 0, () => {
+      const dashboard: DashboardAnalytics = buildDashboard(MOCK_NEWS, MOCK_EVENTS, MOCK_CATEGORIES);
+      expect(dashboard.totalNews).assertEqual(MOCK_NEWS.length);
+      expect(dashboard.categories.length).assertEqual(10);
+      expect(dashboard.categories[0].name).assertEqual('新闻资讯');
+      expect(dashboard.categories[0].count).assertEqual(MOCK_NEWS.length);
+      let nineCategoryTotal: number = 0;
+      for (let index: number = 1; index < dashboard.categories.length; index++) {
+        nineCategoryTotal += dashboard.categories[index].count;
+      }
+      expect(nineCategoryTotal).assertEqual(MOCK_NEWS.length);
+    });
+
+    it('数据页事件状态统计覆盖四态且总数一致', 0, () => {
+      const dashboard: DashboardAnalytics = buildDashboard(MOCK_NEWS, MOCK_EVENTS, MOCK_CATEGORIES);
+      expect(dashboard.statuses.length).assertEqual(4);
+      let statusTotal: number = 0;
+      dashboard.statuses.forEach((item: StatusAnalytics) => {
+        statusTotal += item.count;
+      });
+      expect(statusTotal).assertEqual(MOCK_EVENTS.length);
+      expect(dashboard.statuses[0].label).assertEqual('追踪中');
+      expect(dashboard.statuses[3].label).assertEqual('暂停追踪');
+    });
+
+    it('数据页Top10降序且中国国际数量守恒', 0, () => {
+      const dashboard: DashboardAnalytics = buildDashboard(MOCK_NEWS, MOCK_EVENTS, MOCK_CATEGORIES);
+      expect(dashboard.topNews.length).assertEqual(10);
+      expect(heatScore(dashboard.topNews[0]) >= heatScore(dashboard.topNews[1])).assertTrue();
+      expect(dashboard.topNews[9].id > 0).assertTrue();
+      expect(dashboard.region.chinaCount + dashboard.region.internationalCount).assertEqual(MOCK_NEWS.length);
+      expect(Number.parseFloat(dashboard.region.chinaPercentText) +
+        Number.parseFloat(dashboard.region.internationalPercentText) > 99.8).assertTrue();
     });
   });
 }

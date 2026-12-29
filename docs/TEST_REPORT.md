@@ -1,4 +1,4 @@
-# 测试与验收记录（1.2）
+# 测试与验收记录（1.3）
 
 测试日期：2026-12-29。测试环境：Windows 11、DevEco Studio 26.0.0.461、HarmonyOS SDK API 26.0.0、Node.js 24。
 
@@ -6,7 +6,7 @@
 
 - 命令：`powershell -ExecutionPolicy Bypass -File scripts\build.ps1`
 - 结果：`BUILD SUCCESSFUL`。
-- 版本：`1.2.0`（versionCode `1002000`）。
+- 版本：`1.3.0`（versionCode `1003000`）。
 - 产物：`entry/build/default/outputs/default/entry-default-unsigned.hap`，并复制到 `releases/NewsEventTong-debug-unsigned.hap`。
 - 资源编译、ArkTS 编译、打包与 PackingCheck 全部通过。未配置签名，因此产物为 unsigned；DevEco Studio 运行时可用自动签名。
 - 编译器仅保留课程指定 API（`router.pushUrl/getParams/back`、全局弹窗等）在 API 26 的弃用提示，没有 ArkTS 编译错误。
@@ -15,7 +15,7 @@
 
 命令：`powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Task test`
 
-结果：**Tests run: 19, Failure: 0, Error: 0, Pass: 19, Ignore: 0**。1.2 原始结果保存在 `reports/unit-test-result-1.2.txt`。
+结果：**Tests run: 22, Failure: 0, Error: 0, Pass: 22, Ignore: 0**。1.3 原始结果保存在 `reports/unit-test-result-1.3.txt`。
 
 | # | 用例 | 覆盖验收点 | 结果 |
 | --- | --- | --- | --- |
@@ -38,6 +38,9 @@
 | 17 | 观看历史只删除已勾选记录 | 历史管理按选中集合删除 | PASS |
 | 18 | AI流式响应解析出回答与引用来源 | SSE meta/delta 解析、引用与回答 | PASS |
 | 19 | AI流式完成事件可提前结束等待 | event:done 提前结束 | PASS |
+| 20 | 数据页分类占比与新闻总数一致 | 新闻资讯汇总 + 9 分类守恒 | PASS |
+| 21 | 数据页事件状态统计覆盖四态且总数一致 | 四状态统计 | PASS |
+| 22 | 数据页Top10降序且中国国际数量守恒 | Top10 与地区占比 | PASS |
 
 ## 2.1 版本 1.1 回归检查
 
@@ -78,6 +81,22 @@ PASS backend SSE completed within 15s; slowness is not on backend or in SSE cont
 
 详细根因、修改与复验见 `docs/RELEASE_1.2_REPORT.md`，原始输出见 `reports/verification-1.2.txt` 与 `reports/ai-diagnosis-1.2.txt`。
 
+## 2.3 版本 1.3 回归检查
+
+命令：`node scripts\verify_1_3.js`
+
+```text
+PASS 1.3 arrows use translucent background, 12px side inset and top=81 in a 196px carousel (vertical center)
+PASS 1.3 AI tab is removed; data page has four API-backed charts, animated bars, offline fallback and clickable Top10
+liveNews=82
+liveCategories=新闻资讯:82,时政:4,外交:4,国际:16,经济:14,科技:10,社会:11,文化:8,体育:8,生态:7
+liveEvents=25,statuses=tracking:15,phase_completed:5,ended:4,paused:1
+liveRegion=中国:66,国际:16
+PASS 1.3 live backend numbers satisfy category, status, region and Top10 invariants
+```
+
+详细修改与复验见 `docs/RELEASE_1.3_REPORT.md`，原始输出见 `reports/verification-1.3.txt`。
+
 ## 3. 真实后端集成验证
 
 命令：`node scripts\verify_api.js`
@@ -104,7 +123,7 @@ PASS AI SSE session=10, message=27, citations=5, answerChars=304
 | 搜索过滤 | 单元测试 #9 PASS | 待可运行设备完成点击验收 |
 | 下拉刷新 | `Refresh` 事件编译通过，在线/降级代码路径完整 | 待可运行设备完成手势验收 |
 | 事件筛选、详情时间线 | 单元测试 #12-#13 PASS；真实事件接口 PASS | 待可运行设备完成点击验收 |
-| AI 提问与引用 | 后端 SSE 4.948 秒完成并含 5 条引用；SSE 解析/完成标记单测 PASS；15 秒流式硬超时与立即降级编译通过 | 待可运行设备完成真实点击验收 |
+| 数据页四类图表 | 单元测试 #20-#22 PASS；真实接口分类/状态/地区数字核对 PASS；条形图 `animateTo` 与 Top10 路由编译通过 | 待可运行设备完成页面点击验收 |
 | 退出不可返回 | 退出代码执行 `AppStorage.clear`、`router.clear`、`replaceUrl`；登录页 `onBackPress` 拦截 | 待可运行设备完成系统返回键验收 |
 | 断网兜底 | 本地副本与降级分支编译通过；离线 AI 单元测试 PASS | 待可运行设备开启飞行模式验收 |
 
