@@ -66,8 +66,9 @@ export struct MinePage {
     // 读取两个 revision 使本地收藏/历史变化后当前视图重新计算。
     const revisionToken: number = this.historyRevision + this.favoritesRevision + this.roleRevision;
     return revisionToken >= 0 ? buildRoleCenter(this.currentUser.roleCode, this.news, this.events,
-      LocalStore.getHistoryIds(), LocalStore.getFavoriteIds(), LocalStore.getReviewDecisions()) :
-      buildRoleCenter(this.currentUser.roleCode, this.news, this.events, [], [], []);
+      LocalStore.getHistoryIds(), LocalStore.getFavoriteIds(), LocalStore.getReviewDecisions(),
+      LocalStore.getManagedAccounts(), LocalStore.getAdminOperations()) :
+      buildRoleCenter(this.currentUser.roleCode, this.news, this.events, [], [], [], [], []);
   }
 
   private visibleSections(): RoleSection[] {
@@ -85,18 +86,18 @@ export struct MinePage {
 
   private headerBackground(): string {
     if (this.currentUser.roleCode === 'EDITOR') {
-      return '#D5F0E0';
+      return '#BFE7D0';
     }
     if (this.currentUser.roleCode === 'REVIEWER') {
-      return '#FFE7C4';
+      return '#FFD9A3';
     }
     if (this.currentUser.roleCode === 'ANALYST') {
-      return '#E4D8FF';
+      return '#D4C4FF';
     }
     if (this.currentUser.roleCode === 'ADMIN') {
-      return '#DCE8F2';
+      return '#C9DBEA';
     }
-    return '#D6E8FF';
+    return '#C4DEFF';
   }
 
   private headerAccent(): string {
@@ -417,7 +418,7 @@ export struct MinePage {
             Text('i').fontSize(14).fontWeight(FontWeight.Bold).fontColor(SUCCESS).width(34).height(34)
               .textAlign(TextAlign.Center).backgroundColor('#E8F7EF').borderRadius(10)
             Text('关于新闻事件通').fontSize(14).fontColor(TEXT_MAIN).layoutWeight(1)
-            Text('v1.8  ›').fontSize(12).fontColor(TEXT_SUB)
+            Text('v1.9  ›').fontSize(12).fontColor(TEXT_SUB)
           }
           .width('100%').padding({ top: 11, bottom: 11 }).onClick(() => {
             router.pushUrl({ url: 'pages/AboutPage' });

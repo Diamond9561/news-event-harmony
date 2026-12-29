@@ -26,8 +26,8 @@ function verifySources() {
   const role = fs.readFileSync(path.join(ets, 'utils', 'RoleCenter.ets'), 'utf8');
 
   const colors = {
-    USER: ['#D6E8FF', '#EAF3FF'], EDITOR: ['#D5F0E0', '#EAF8EF'],
-    REVIEWER: ['#FFE7C4', '#FFF4E3'], ANALYST: ['#E4D8FF', '#F2ECFF'], ADMIN: ['#DCE8F2', '#EDF3F8']
+    USER: ['#C4DEFF', '#D6E8FF'], EDITOR: ['#BFE7D0', '#D5F0E0'],
+    REVIEWER: ['#FFD9A3', '#FFE7C4'], ANALYST: ['#D4C4FF', '#E4D8FF'], ADMIN: ['#C9DBEA', '#DCE8F2']
   };
   Object.values(colors).forEach(([current, previous]) => {
     assert(mine.includes(current), `deepened header color missing: ${current}`);
@@ -47,11 +47,12 @@ function verifySources() {
   assert(page.includes('filterReviewRecords(records, this.selectedReviewStatus, this.reviewKeyword)'),
     'review filter is not connected to visible records');
 
-  const chipStart = page.indexOf('filterChip(label: string');
-  const chipEnd = page.indexOf('manuscriptFilterBar()', chipStart);
-  const chip = page.slice(chipStart, chipEnd);
-  assert(chip.includes('.backgroundColor(active ? PRIMARY :') && chip.includes('.fontColor(active ? \'#FFFFFF\' : TEXT_SUB)') &&
-    chip.includes('.border({ width: 1, color: active ? PRIMARY :'), 'selected filter chip is not red highlighted');
+  assert(!page.includes('filterChip(label: string'), 'old snapshot filterChip builder still exists');
+  assert(page.includes('.backgroundColor(this.selectedReviewStatus === status ? PRIMARY :') &&
+    page.includes('.backgroundColor(this.selectedCategory === category ? PRIMARY :') &&
+    page.includes('.backgroundColor(this.selectedImportStatus === status ? PRIMARY :') &&
+    page.includes('.backgroundColor(this.selectedOperationType === type ? PRIMARY :'),
+    'selected filter chips are not reactive red highlights');
 
   assert(page.includes('@State sectionHistory: string[]') && page.includes('pushSectionKey(this.sectionHistory, this.section.key)') &&
     page.includes('this.sectionHistory = popSectionKey(this.sectionHistory)'), 'section history stack missing');

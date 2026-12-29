@@ -1,6 +1,7 @@
 import { relationalStore } from '@kit.ArkData';
 import { common } from '@kit.AbilityKit';
-import { ReviewDecision } from '../models/Models';
+import { AdminOperationRecord, ManagedAccount, ReviewDecision } from '../models/Models';
+import { copyManagedAccounts, defaultManagedAccounts } from './AccountCenter';
 import { Logger } from './Logger';
 
 export class LocalStore {
@@ -8,6 +9,8 @@ export class LocalStore {
   private static favoriteIds: number[] = [];
   private static historyIds: number[] = [];
   private static reviewDecisions: ReviewDecision[] = [];
+  private static managedAccounts: ManagedAccount[] = defaultManagedAccounts();
+  private static adminOperations: AdminOperationRecord[] = [];
 
   static async init(context: common.Context): Promise<void> {
     try {
@@ -22,6 +25,10 @@ export class LocalStore {
         'CREATE TABLE IF NOT EXISTS history_news (news_id INTEGER PRIMARY KEY, viewed_at INTEGER NOT NULL)');
       await LocalStore.store.executeSql(
         'CREATE TABLE IF NOT EXISTS review_decisions (news_id INTEGER PRIMARY KEY, decision TEXT NOT NULL, reason TEXT NOT NULL, decided_at INTEGER NOT NULL)');
+      await LocalStore.store.executeSql(
+        'CREATE TABLE IF NOT EXISTS account_states (username TEXT PRIMARY KEY, enabled INTEGER NOT NULL, role_code TEXT NOT NULL, password_reset_at TEXT NOT NULL, updated_at TEXT NOT NULL)');
+      await LocalStore.store.executeSql(
+        'CREATE TABLE IF NOT EXISTS admin_operations (id TEXT PRIMARY KEY, actor TEXT NOT NULL, operation_type TEXT NOT NULL, object_name TEXT NOT NULL, occurred_at TEXT NOT NULL, news_id INTEGER NOT NULL, event_id INTEGER NOT NULL)');
       await LocalStore.loadMemory();
       Logger.info('LocalStore initialized');
     } catch (error) {
@@ -63,6 +70,54 @@ export class LocalStore {
     }
     result.close();
     LocalStore.reviewDecisions = decisions;
+
+    const accounts: ManagedAccount[] = defaultManagedAccounts();
+    const storedAccounts: ManagedAccount[] = [];
+    result = await LocalStore.store.querySql(
+      'SELECT username, enabled, role_code, password_reset_at, updated_at FROM account_states');
+    while (result.goToNextRow()) {
+      const username: string = result.getString(result.getColumnIndex('username'));
+      const base: ManagedAccount | undefined = accounts.find((item: ManagedAccount) => item.username === username);
+      if (base !== undefined) {
+        storedAccounts.push({
+          username: username,
+          realName: base.realName,
+          roleCode: result.getString(result.getColumnIndex('role_code')),
+          enabled: result.getLong(result.getColumnIndex('enabled')) === 1,
+          passwordResetAt: result.getString(result.getColumnIndex('password_reset_at')),
+          updatedAt: result.getString(result.getColumnIndex('updated_at'))
+        });
+      }
+    }
+    result.close();
+    if (storedAccounts.length === 0) {
+      for (let index: number = 0; index < accounts.length; index++) {
+        const account: ManagedAccount = accounts[index];
+        await LocalStore.store.executeSql(
+          'INSERT OR REPLACE INTO account_states (username, enabled, role_code, password_reset_at, updated_at) VALUES (?, ?, ?, ?, ?)',
+          [account.username, account.enabled ? 1 : 0, account.roleCode, account.passwordResetAt, account.updatedAt]);
+      }
+      LocalStore.managedAccounts = accounts;
+    } else {
+      LocalStore.managedAccounts = storedAccounts;
+    }
+
+    const operations: AdminOperationRecord[] = [];
+    result = await LocalStore.store.querySql(
+      'SELECT id, actor, operation_type, object_name, occurred_at, news_id, event_id FROM admin_operations ORDER BY occurred_at DESC');
+    while (result.goToNextRow()) {
+      operations.push({
+        id: result.getString(result.getColumnIndex('id')),
+        actor: result.getString(result.getColumnIndex('actor')),
+        operationType: result.getString(result.getColumnIndex('operation_type')),
+        objectName: result.getString(result.getColumnIndex('object_name')),
+        time: result.getString(result.getColumnIndex('occurred_at')),
+        newsId: result.getLong(result.getColumnIndex('news_id')),
+        eventId: result.getLong(result.getColumnIndex('event_id'))
+      });
+    }
+    result.close();
+    LocalStore.adminOperations = operations;
   }
 
   static isFavorite(newsId: number): boolean {
@@ -179,6 +234,69 @@ export class LocalStore {
       LocalStore.reviewDecisions.push({ newsId: newsId, decision: decision, reason: reason, decidedAt: decidedAt });
     }
     AppStorage.setOrCreate('role-revision', decidedAt);
+    return true;
+  }
+
+  static getManagedAccounts(): ManagedAccount[] {
+    return copyManagedAccounts(LocalStore.managedAccounts);
+  }
+
+  static async saveManagedAccount(account: ManagedAccount): Promise<boolean> {
+    if (LocalStore.store !== undefined) {
+      try {
+        await LocalStore.store.executeSql(
+          'INSERT OR REPLACE INTO account_states (username, enabled, role_code, password_reset_at, updated_at) VALUES (?, ?, ?, ?, ?)',
+          [account.username, account.enabled ? 1 : 0, account.roleCode, account.passwordResetAt, account.updatedAt]);
+      } catch (error) {
+        Logger.error('save managed account failed: ' + JSON.stringify(error));
+        return false;
+      }
+    }
+    const existing: ManagedAccount | undefined = LocalStore.managedAccounts.find((item: ManagedAccount) =>
+      item.username === account.username);
+    if (existing !== undefined) {
+      existing.enabled = account.enabled;
+      existing.roleCode = account.roleCode;
+      existing.passwordResetAt = account.passwordResetAt;
+      existing.updatedAt = account.updatedAt;
+    } else {
+      LocalStore.managedAccounts.push(account);
+    }
+    AppStorage.setOrCreate('role-revision', Date.now());
+    return true;
+  }
+
+  static getAdminOperations(): AdminOperationRecord[] {
+    const copy: AdminOperationRecord[] = [];
+    for (let index: number = 0; index < LocalStore.adminOperations.length; index++) {
+      const item: AdminOperationRecord = LocalStore.adminOperations[index];
+      copy.push({
+        id: item.id,
+        actor: item.actor,
+        operationType: item.operationType,
+        objectName: item.objectName,
+        time: item.time,
+        newsId: item.newsId,
+        eventId: item.eventId
+      });
+    }
+    return copy;
+  }
+
+  static async saveAdminOperation(operation: AdminOperationRecord): Promise<boolean> {
+    if (LocalStore.store !== undefined) {
+      try {
+        await LocalStore.store.executeSql(
+          'INSERT OR REPLACE INTO admin_operations (id, actor, operation_type, object_name, occurred_at, news_id, event_id) VALUES (?, ?, ?, ?, ?, ?, ?)',
+          [operation.id, operation.actor, operation.operationType, operation.objectName, operation.time,
+            operation.newsId, operation.eventId]);
+      } catch (error) {
+        Logger.error('save admin operation failed: ' + JSON.stringify(error));
+        return false;
+      }
+    }
+    LocalStore.adminOperations.unshift(operation);
+    AppStorage.setOrCreate('role-revision', Date.now());
     return true;
   }
 }

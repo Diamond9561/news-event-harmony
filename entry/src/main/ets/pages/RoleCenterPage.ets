@@ -11,8 +11,10 @@ import {
   TEXT_SUB
 } from '../constants/Constants';
 import {
+  AdminOperationRecord,
   DataResult,
   EventItem,
+  ManagedAccount,
   NewsItem,
   RoleRouteParams,
   RouteIdParams
@@ -36,6 +38,7 @@ import {
   RoleTable,
   RoleTableRow
 } from '../utils/RoleCenter';
+import { currentTimeText, roleCodeFromLabel, roleDisplay } from '../utils/AccountCenter';
 
 const IMPORT_FILTERS: string[] = ['全部', '成功', '重复', '失败'];
 const OPERATION_FILTERS: string[] = ['全部', '发布', '修改', '审核', '删除', '登录'];
@@ -175,7 +178,8 @@ struct RoleCenterPage {
 
   private refreshSection(): void {
     this.roleData = buildRoleCenter(this.roleCode, this.news, this.events,
-      LocalStore.getHistoryIds(), LocalStore.getFavoriteIds(), LocalStore.getReviewDecisions());
+      LocalStore.getHistoryIds(), LocalStore.getFavoriteIds(), LocalStore.getReviewDecisions(),
+      LocalStore.getManagedAccounts(), LocalStore.getAdminOperations());
     const target: RoleSection | undefined = findRoleSection(this.roleData, this.sectionKey);
     if (target !== undefined) {
       this.section = target;
@@ -253,6 +257,93 @@ struct RoleCenterPage {
     });
   }
 
+  private findManagedAccount(username: string): ManagedAccount | undefined {
+    return LocalStore.getManagedAccounts().find((item: ManagedAccount) => item.username === username);
+  }
+
+  private async persistAccountChange(original: ManagedAccount, enabled: boolean, roleCode: string,
+    passwordResetAt: string, operationText: string): Promise<void> {
+    const now: string = currentTimeText();
+    const updated: ManagedAccount = {
+      username: original.username,
+      realName: original.realName,
+      roleCode: roleCode,
+      enabled: enabled,
+      passwordResetAt: passwordResetAt,
+      updatedAt: now
+    };
+    const saved: boolean = await LocalStore.saveManagedAccount(updated);
+    if (!saved) {
+      promptAction.showToast({ message: '账户状态保存失败，请重试', duration: 1800 });
+      return;
+    }
+    const operation: AdminOperationRecord = {
+      id: 'account-' + original.username + '-' + Date.now().toString(),
+      actor: '系统管理员',
+      operationType: '修改',
+      objectName: '用户账户 ' + original.username + '：' + operationText,
+      time: now,
+      newsId: 0,
+      eventId: 0
+    };
+    await LocalStore.saveAdminOperation(operation);
+    this.refreshSection();
+    promptAction.showToast({ message: operationText + '，已写入操作记录', duration: 1800 });
+  }
+
+  private confirmToggleAccount(account: ManagedAccount): void {
+    const nextEnabled: boolean = !account.enabled;
+    AlertDialog.show({
+      title: nextEnabled ? '启用账户' : '停用账户',
+      message: '确认' + (nextEnabled ? '启用' : '停用') + '账号 ' + account.username + ' 吗？',
+      autoCancel: true,
+      alignment: DialogAlignment.Center,
+      primaryButton: { value: '取消', action: () => {} },
+      secondaryButton: {
+        value: nextEnabled ? '确认启用' : '确认停用',
+        fontColor: PRIMARY,
+        action: () => {
+          this.persistAccountChange(account, nextEnabled, account.roleCode, account.passwordResetAt,
+            nextEnabled ? '启用账户' : '停用账户');
+        }
+      }
+    });
+  }
+
+  private confirmResetPassword(account: ManagedAccount): void {
+    AlertDialog.show({
+      title: '重置密码',
+      message: '确认将账号 ' + account.username + ' 的密码重置为 123456 吗？',
+      autoCancel: true,
+      alignment: DialogAlignment.Center,
+      primaryButton: { value: '取消', action: () => {} },
+      secondaryButton: {
+        value: '确认重置',
+        fontColor: PRIMARY,
+        action: () => {
+          this.persistAccountChange(account, account.enabled, account.roleCode, currentTimeText(),
+            '重置密码为123456');
+        }
+      }
+    });
+  }
+
+  private chooseAccountRole(account: ManagedAccount): void {
+    const labels: string[] = ['管理员', '编辑', '审核', '研判', '普通用户'];
+    TextPickerDialog.show({
+      range: labels,
+      selected: Math.max(0, labels.indexOf(roleDisplay(account.roleCode))),
+      onAccept: (result: TextPickerResult) => {
+        const label: string = result.value as string;
+        const roleCode: string = roleCodeFromLabel(label);
+        if (roleCode !== account.roleCode) {
+          this.persistAccountChange(account, account.enabled, roleCode, account.passwordResetAt,
+            '角色 ' + roleDisplay(account.roleCode) + '→' + label);
+        }
+      }
+    });
+  }
+
   private maxChartValue(chart: RoleChart): number {
     let maxValue: number = 0;
     for (let index: number = 0; index < chart.items.length; index++) {
@@ -327,22 +418,6 @@ struct RoleCenterPage {
   }
 
   @Builder
-  filterChip(label: string, active: boolean, action: () => void) {
-    Text(label)
-      .fontSize(12)
-      .fontWeight(active ? FontWeight.Bold : FontWeight.Regular)
-      .fontColor(active ? '#FFFFFF' : TEXT_SUB)
-      .backgroundColor(active ? PRIMARY : '#EEF1F6')
-      .border({ width: 1, color: active ? PRIMARY : '#E1E6EE' })
-      .padding({ left: 11, right: 11, top: 6, bottom: 6 })
-      .borderRadius(10)
-      .margin({ right: 7 })
-      .onClick(() => {
-        action();
-      })
-  }
-
-  @Builder
   manuscriptFilterBar() {
     Column({ space: 8 }) {
       Row({ space: 6 }) {
@@ -354,9 +429,18 @@ struct RoleCenterPage {
       Scroll() {
         Row() {
           ForEach(this.editorCategories(), (category: string) => {
-            this.filterChip(category, this.selectedCategory === category, () => {
-              this.selectedCategory = category;
-            })
+            Text(category)
+              .fontSize(12)
+              .fontWeight(this.selectedCategory === category ? FontWeight.Bold : FontWeight.Regular)
+              .fontColor(this.selectedCategory === category ? '#FFFFFF' : TEXT_SUB)
+              .backgroundColor(this.selectedCategory === category ? PRIMARY : '#EEF1F6')
+              .border({ width: 1, color: this.selectedCategory === category ? PRIMARY : '#E1E6EE' })
+              .padding({ left: 11, right: 11, top: 6, bottom: 6 })
+              .borderRadius(10)
+              .margin({ right: 7 })
+              .onClick(() => {
+                this.selectedCategory = category;
+              })
           }, (category: string) => 'manuscript-category-' + category)
         }
       }
@@ -379,9 +463,18 @@ struct RoleCenterPage {
       Scroll() {
         Row() {
           ForEach(IMPORT_FILTERS, (status: string) => {
-            this.filterChip(status, this.selectedImportStatus === status, () => {
-              this.selectedImportStatus = status;
-            })
+            Text(status)
+              .fontSize(12)
+              .fontWeight(this.selectedImportStatus === status ? FontWeight.Bold : FontWeight.Regular)
+              .fontColor(this.selectedImportStatus === status ? '#FFFFFF' : TEXT_SUB)
+              .backgroundColor(this.selectedImportStatus === status ? PRIMARY : '#EEF1F6')
+              .border({ width: 1, color: this.selectedImportStatus === status ? PRIMARY : '#E1E6EE' })
+              .padding({ left: 11, right: 11, top: 6, bottom: 6 })
+              .borderRadius(10)
+              .margin({ right: 7 })
+              .onClick(() => {
+                this.selectedImportStatus = status;
+              })
           }, (status: string) => 'import-filter-' + status)
         }
       }
@@ -404,9 +497,18 @@ struct RoleCenterPage {
       Scroll() {
         Row() {
           ForEach(OPERATION_FILTERS, (type: string) => {
-            this.filterChip(type, this.selectedOperationType === type, () => {
-              this.selectedOperationType = type;
-            })
+            Text(type)
+              .fontSize(12)
+              .fontWeight(this.selectedOperationType === type ? FontWeight.Bold : FontWeight.Regular)
+              .fontColor(this.selectedOperationType === type ? '#FFFFFF' : TEXT_SUB)
+              .backgroundColor(this.selectedOperationType === type ? PRIMARY : '#EEF1F6')
+              .border({ width: 1, color: this.selectedOperationType === type ? PRIMARY : '#E1E6EE' })
+              .padding({ left: 11, right: 11, top: 6, bottom: 6 })
+              .borderRadius(10)
+              .margin({ right: 7 })
+              .onClick(() => {
+                this.selectedOperationType = type;
+              })
           }, (type: string) => 'operation-filter-' + type)
         }
       }
@@ -418,14 +520,50 @@ struct RoleCenterPage {
   }
 
   @Builder
+  reviewMetric(metric: RoleMetric) {
+    Column({ space: 3 }) {
+      Text(metric.value.toString())
+        .fontSize(20)
+        .fontWeight(FontWeight.Bold)
+        .fontColor(metric.color)
+      Text(metric.label)
+        .fontSize(10)
+        .fontColor(TEXT_SUB)
+    }
+    .layoutWeight(1)
+    .padding({ top: 9, bottom: 9 })
+    .backgroundColor(this.selectedReviewStatus === metric.label ? '#FFF0ED' : '#F7F9FC')
+    .borderRadius(10)
+    .border({ width: 1, color: this.selectedReviewStatus === metric.label ? PRIMARY : '#E1E6EE' })
+    .onClick(() => {
+      this.selectedReviewStatus = metric.label;
+    })
+  }
+
+  @Builder
   reviewFilterBar() {
     Column({ space: 9 }) {
+      Row({ space: 6 }) {
+        ForEach(this.section.metrics, (metric: RoleMetric) => {
+          this.reviewMetric(metric)
+        }, (metric: RoleMetric) => 'review-metric-' + metric.key)
+      }
+      .width('100%')
       Scroll() {
         Row() {
           ForEach(REVIEW_FILTERS, (status: string) => {
-            this.filterChip(status, this.selectedReviewStatus === status, () => {
-              this.selectedReviewStatus = status;
-            })
+            Text(status)
+              .fontSize(12)
+              .fontWeight(this.selectedReviewStatus === status ? FontWeight.Bold : FontWeight.Regular)
+              .fontColor(this.selectedReviewStatus === status ? '#FFFFFF' : TEXT_SUB)
+              .backgroundColor(this.selectedReviewStatus === status ? PRIMARY : '#EEF1F6')
+              .border({ width: 1, color: this.selectedReviewStatus === status ? PRIMARY : '#E1E6EE' })
+              .padding({ left: 11, right: 11, top: 6, bottom: 6 })
+              .borderRadius(10)
+              .margin({ right: 7 })
+              .onClick(() => {
+                this.selectedReviewStatus = status;
+              })
           }, (status: string) => 'review-filter-' + status)
         }
       }
@@ -461,6 +599,113 @@ struct RoleCenterPage {
     .backgroundColor(SURFACE)
     .borderRadius(14)
     .border({ width: 1, color: DIVIDER })
+  }
+
+  @Builder
+  accountCard(account: ManagedAccount) {
+    Column({ space: 10 }) {
+      Row({ space: 9 }) {
+        Column({ space: 3 }) {
+          Text(account.realName)
+            .fontSize(16)
+            .fontWeight(FontWeight.Bold)
+            .fontColor(TEXT_MAIN)
+          Text('@' + account.username)
+            .fontSize(11)
+            .fontColor(TEXT_SUB)
+        }
+        .alignItems(HorizontalAlign.Start)
+        .layoutWeight(1)
+        Text(roleDisplay(account.roleCode))
+          .fontSize(11)
+          .fontWeight(FontWeight.Bold)
+          .fontColor('#7C5CE6')
+          .backgroundColor('#F2ECFF')
+          .padding({ left: 8, right: 8, top: 4, bottom: 4 })
+          .borderRadius(8)
+        Text(account.enabled ? '已启用' : '已停用')
+          .fontSize(11)
+          .fontWeight(FontWeight.Bold)
+          .fontColor(account.enabled ? '#159957' : '#687386')
+          .backgroundColor(account.enabled ? '#E8F7EF' : '#EEF1F5')
+          .padding({ left: 8, right: 8, top: 4, bottom: 4 })
+          .borderRadius(8)
+      }
+      .width('100%')
+
+      Row({ space: 7 }) {
+        Text(account.passwordResetAt.length > 0 ? '密码：已重置为 123456' : '密码：初始密码')
+          .fontSize(11)
+          .fontColor(account.passwordResetAt.length > 0 ? '#D97706' : TEXT_SUB)
+        Blank()
+        Text(this.displayTime(account.updatedAt))
+          .fontSize(10)
+          .fontColor(TEXT_LIGHT)
+      }
+      .width('100%')
+
+      Row({ space: 7 }) {
+        Button(account.enabled ? '停用' : '启用')
+          .layoutWeight(1)
+          .height(36)
+          .fontSize(12)
+          .fontColor(account.enabled ? PRIMARY : '#159957')
+          .backgroundColor(account.enabled ? PRIMARY_SOFT : '#E8F7EF')
+          .borderRadius(9)
+          .onClick(() => {
+            this.confirmToggleAccount(account);
+          })
+        Button('重置密码')
+          .layoutWeight(1)
+          .height(36)
+          .fontSize(12)
+          .fontColor('#246BFD')
+          .backgroundColor('#EAF1FF')
+          .borderRadius(9)
+          .onClick(() => {
+            this.confirmResetPassword(account);
+          })
+        Button('改角色')
+          .layoutWeight(1)
+          .height(36)
+          .fontSize(12)
+          .fontColor('#7C5CE6')
+          .backgroundColor('#F2ECFF')
+          .borderRadius(9)
+          .onClick(() => {
+            this.chooseAccountRole(account);
+          })
+      }
+      .width('100%')
+    }
+    .width('100%')
+    .padding(13)
+    .backgroundColor(SURFACE)
+    .borderRadius(14)
+    .border({ width: 1, color: account.enabled ? DIVIDER : '#C7CED8' })
+  }
+
+  @Builder
+  accountManageList() {
+    Column({ space: 10 }) {
+      Row({ space: 8 }) {
+        Text('ACCOUNT ADMIN')
+          .fontSize(10)
+          .fontWeight(FontWeight.Bold)
+          .fontColor('#FFFFFF')
+          .backgroundColor('#4B6584')
+          .padding({ left: 8, right: 8, top: 4, bottom: 4 })
+          .borderRadius(7)
+        Text('账户变更将实时写入管理员操作记录')
+          .fontSize(11)
+          .fontColor(TEXT_SUB)
+      }
+      .width('100%')
+      ForEach(LocalStore.getManagedAccounts(), (account: ManagedAccount) => {
+        this.accountCard(account)
+      }, (account: ManagedAccount) => account.username + '-' + account.updatedAt)
+    }
+    .width('100%')
   }
 
   @Builder
@@ -774,6 +1019,8 @@ struct RoleCenterPage {
             this.manuscriptFilterBar()
           } else if (this.section.kind === 'editor-imports') {
             this.importFilterBar()
+          } else if (this.section.kind === 'account-manage') {
+            this.accountManageList()
           } else if (this.section.kind === 'audit-log') {
             Row({ space: 7 }) {
               Text('AUDIT LOG')

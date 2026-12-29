@@ -1,88 +1,181 @@
 > hvigor [32mUP-TO-DATE :entry:default@PreBuild...  [39m
 > hvigor [32mFinished :entry:default@CreateModuleInfo... after 1 ms [39m
-> hvigor [32mFinished :entry:default@CreateBuildProfile... after 2 ms [39m
+> hvigor [32mFinished :entry:default@CreateBuildProfile... after 3 ms [39m
 > hvigor [32mFinished :entry:default@PreCheckSyscap... after 1 ms [39m
 > hvigor [32mUP-TO-DATE :entry:default@GenerateUnitTestTemplate...  [39m
 > hvigor [32mFinished :entry:default@GeneratePkgContextInfo... after 7 ms [39m
-> hvigor [32mFinished :entry:default@MergeProfile... after 5 ms [39m
+> hvigor [32mFinished :entry:default@MergeProfile... after 6 ms [39m
 > hvigor [32mFinished :entry:default@ProcessRouterMap... after 3 ms [39m
 > hvigor [32mFinished :entry:default@ProcessShareConfig... after 2 ms [39m
 > hvigor [32mFinished :entry:default@ProcessStartupConfig... after 2 ms [39m
-> hvigor [32mFinished :entry:default@ProcessProfile... after 144 ms [39m
-> hvigor [32mFinished :entry:default@GenerateLoaderJson... after 11 ms [39m
-> hvigor [32mFinished :entry:default@UnitTestProcessProfile... after 2 ms [39m
-> hvigor [32mFinished :entry:default@ProcessResource... after 4 ms [39m
-> hvigor [32mFinished :entry:default@CompileResource... after 238 ms [39m
-> hvigor [32mFinished :entry:default@ReplaceUnitTestIndexFile... after 8 ms [39m
+> hvigor [32mFinished :entry:default@ProcessProfile... after 149 ms [39m
+> hvigor [32mFinished :entry:default@GenerateLoaderJson... after 10 ms [39m
+> hvigor [32mFinished :entry:default@UnitTestProcessProfile... after 3 ms [39m
+> hvigor [32mFinished :entry:default@ProcessResource... after 5 ms [39m
+> hvigor [32mFinished :entry:default@CompileResource... after 257 ms [39m
+> hvigor [32mFinished :entry:default@ReplaceUnitTestIndexFile... after 5 ms [39m
 > hvigor [32mFinished :entry:default@BuildUnitTestHook... after 1 ms [39m
-> hvigor WARN: WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:37:41
+> hvigor WARN: WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:44:41
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:39:19
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:46:19
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:40:29
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:47:29
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:40:44
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:47:44
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:42:12
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:49:12
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:46:37
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:53:37
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:47:19
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:54:19
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:48:27
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:55:27
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:48:42
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:55:42
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:50:12
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:57:12
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:54:37
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:61:37
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:56:19
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:63:19
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:58:24
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:65:24
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:58:39
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:65:39
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:59:26
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:66:26
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:59:43
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:66:43
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:60:24
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:67:24
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:60:41
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:67:41
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:61:27
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:68:27
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:61:42
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:68:42
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:64:12
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:71:12
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:76:37
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:78:19
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:79:39
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:79:56
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:85:28
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:85:45
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:86:27
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:86:42
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:87:35
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:87:52
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:88:29
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:88:46
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:92:12
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:96:32
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:106:37
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:108:19
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:110:20
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:110:37
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:111:23
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:111:40
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:112:31
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:112:48
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:113:28
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:113:45
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:114:22
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:114:39
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:115:24
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:115:39
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:116:25
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:116:40
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:119:12
  Function may throw exceptions. Special handling is required.
 
 
-> hvigor [32mFinished :entry:default@UnitTestArkTS... after 2 s 762 ms [39m
+> hvigor [32mFinished :entry:default@UnitTestArkTS... after 2 s 801 ms [39m
 > hvigor [32mWindows_NT[39m
-[32m[2026-12-30T01:06:22.619] [INFO] default - [39mFinished write html report
-> hvigor [32mFinished :entry:default@GenerateUnitTestResult... after 1 s 195 ms [39m
+[32m[2026-12-30T01:22:03.931] [INFO] default - [39mFinished write html report
+> hvigor [32mFinished :entry:default@GenerateUnitTestResult... after 1 s 414 ms [39m
 > hvigor [32mFinished :entry:test... after 1 ms [39m
-> hvigor [32mBUILD SUCCESSFUL in 7 s 54 ms [39m
-[32m[2026-12-30T01:06:22.646] [INFO] default - [39mFinished file written successfully
+> hvigor [32mBUILD SUCCESSFUL in 7 s 333 ms [39m
+[32m[2026-12-30T01:22:03.958] [INFO] default - [39mFinished file written successfully

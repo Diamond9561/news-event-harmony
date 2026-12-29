@@ -169,6 +169,25 @@ export interface ReviewDecision {
   decidedAt: number;
 }
 
+export interface ManagedAccount {
+  username: string;
+  realName: string;
+  roleCode: string;
+  enabled: boolean;
+  passwordResetAt: string;
+  updatedAt: string;
+}
+
+export interface AdminOperationRecord {
+  id: string;
+  actor: string;
+  operationType: string;
+  objectName: string;
+  time: string;
+  newsId: number;
+  eventId: number;
+}
+
 export interface LoginPayload {
   username: string;
   password: string;

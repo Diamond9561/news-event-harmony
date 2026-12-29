@@ -1,5 +1,6 @@
 import { BLUE, PRIMARY, SUCCESS, WARNING } from '../constants/Constants';
-import { EventItem, NewsItem, ReviewDecision } from '../models/Models';
+import { AdminOperationRecord, EventItem, ManagedAccount, NewsItem, ReviewDecision } from '../models/Models';
+import { defaultManagedAccounts, roleDisplay } from './AccountCenter';
 import { eventStatusColor, eventStatusLabel, heatScore } from './AppLogic';
 
 export interface RoleMetric {
@@ -449,7 +450,10 @@ function buildReviewer(news: NewsItem[], decisions: ReviewDecision[]): RoleCente
       section('pending', '我的待办', '点击新闻可阅读，使用通过/驳回按钮提交审核', 'review-pending', pendingRecords,
         [metric('pending', '待审核', pendingRecords.length, WARNING, 'pending')], '当前没有待审核稿件。'),
       section('records', '我的审核记录', '通过、驳回、待办混排，每条意见独立', 'review-mixed', mixedRecords,
-        [metric('records', '审核记录', mixedRecords.length, SUCCESS, 'records')], '暂无审核记录。'),
+        [metric('all', '全部', mixedRecords.length, BLUE, 'records'),
+          metric('approved', '已通过', approvedCount, SUCCESS, 'records'),
+          metric('rejected', '已驳回', rejectedCount, PRIMARY, 'records'),
+          metric('todo', '待办', pendingRecords.length, WARNING, 'records')], '暂无审核记录。'),
       section('stats', '审核统计', '点击数字卡查看对应稿件明细', 'stats', reviewedRecords, metrics,
         '暂无审核数据。', [summaryChart, categoryChart], undefined),
       section('metric-review-reviewed', '已审核明细', '已通过和已驳回的审核记录', 'news', reviewedRecords,
@@ -578,21 +582,39 @@ function buildOperationRecords(news: NewsItem[]): RoleRecord[] {
   return records;
 }
 
-function buildAdmin(news: NewsItem[], events: EventItem[]): RoleCenterData {
+function buildAdmin(news: NewsItem[], events: EventItem[], managedAccounts: ManagedAccount[],
+  dynamicOperations: AdminOperationRecord[]): RoleCenterData {
   const operationRecords: RoleRecord[] = buildOperationRecords(news);
+  for (let index: number = 0; index < dynamicOperations.length; index++) {
+    const operation: AdminOperationRecord = dynamicOperations[index];
+    const record: RoleRecord = baseRecord('admin-dynamic-' + operation.id, operation.newsId, operation.eventId,
+      operation.operationType + ' · ' + operation.objectName,
+      '操作人：' + operation.actor + ' · 操作类型：' + operation.operationType + ' · 对象：' + operation.objectName,
+      operation.time, operation.operationType, operation.operationType === '删除' ? PRIMARY : WARNING);
+    record.actor = operation.actor;
+    record.operationType = operation.operationType;
+    record.objectName = operation.objectName;
+    operationRecords.unshift(record);
+  }
+  operationRecords.sort((left: RoleRecord, right: RoleRecord) => right.time.localeCompare(left.time));
   const newsRecords: RoleRecord[] = news.map((item: NewsItem) =>
     newsRecord(item, 'admin-news-all', item.categoryName + ' · ' + item.sourceName, '新闻', BLUE));
   const eventRecords: RoleRecord[] = events.map((item: EventItem) =>
     eventRecord(item, 'admin-event-all', '事件'));
   const publishedRecords: RoleRecord[] = news.filter((item: NewsItem) => item.status === 'published')
     .map((item: NewsItem) => newsRecord(item, 'admin-published', '已发布 · ' + item.sourceName, '已发布', SUCCESS));
-  const accountRecords: RoleRecord[] = [
-    baseRecord('account-admin', 0, 0, '系统管理员 · admin', '角色：管理员 · 状态：启用', '当前账户', 'ADMIN', '#7C5CE6'),
-    baseRecord('account-editor', 0, 0, '新闻编辑 · editor', '角色：编辑 · 状态：启用', '当前账户', 'EDITOR', BLUE),
-    baseRecord('account-reviewer', 0, 0, '审核编辑 · reviewer', '角色：审核 · 状态：启用', '当前账户', 'REVIEWER', SUCCESS),
-    baseRecord('account-analyst', 0, 0, '研判分析员 · analyst', '角色：研判 · 状态：启用', '当前账户', 'ANALYST', WARNING),
-    baseRecord('account-user', 0, 0, '普通用户 · user', '角色：普通用户 · 状态：启用', '当前账户', 'USER', PRIMARY)
-  ];
+  const accountRecords: RoleRecord[] = [];
+  for (let index: number = 0; index < managedAccounts.length; index++) {
+    const account: ManagedAccount = managedAccounts[index];
+    const status: string = account.enabled ? '已启用' : '已停用';
+    const passwordState: string = account.passwordResetAt.length > 0 ? '密码已重置为123456' : '初始密码';
+    const record: RoleRecord = baseRecord('account-' + account.username, 0, 0,
+      account.realName + ' · ' + account.username,
+      '角色：' + roleDisplay(account.roleCode) + ' · ' + status + ' · ' + passwordState,
+      account.updatedAt, status, account.enabled ? SUCCESS : '#768397');
+    record.categoryName = account.roleCode;
+    accountRecords.push(record);
+  }
   const operationChartItems: RoleChartItem[] = [];
   for (let index: number = 0; index < OPERATION_TYPES.length; index++) {
     const type: string = OPERATION_TYPES[index];
@@ -632,14 +654,16 @@ function buildAdmin(news: NewsItem[], events: EventItem[]): RoleCenterData {
         [metric('events', '事件总量', eventRecords.length, SUCCESS, 'metric-admin-events')], '暂无事件。'),
       section('metric-admin-published', '已发布明细', '当前状态为已发布的新闻', 'news', publishedRecords,
         [metric('published', '已发布', publishedRecords.length, PRIMARY, 'metric-admin-published')], '暂无已发布新闻。'),
-      section('metric-admin-accounts', '用户账户列表', '五种角色各一个启用账户', 'records', accountRecords,
+      section('metric-admin-accounts', '用户账户管理', '启用/停用、重置密码、修改角色，操作写入审计日志', 'account-manage', accountRecords,
         [metric('accounts', '用户账户', accountRecords.length, '#7C5CE6', 'metric-admin-accounts')], '暂无账户。')
     ]
   };
 }
 
 export function buildRoleCenter(roleCode: string, news: NewsItem[], events: EventItem[], historyIds: number[],
-  favoriteIds: number[], reviewDecisions: ReviewDecision[] = []): RoleCenterData {
+  favoriteIds: number[], reviewDecisions: ReviewDecision[] = [],
+  managedAccounts: ManagedAccount[] = defaultManagedAccounts(),
+  adminOperations: AdminOperationRecord[] = []): RoleCenterData {
   if (roleCode === 'EDITOR') {
     return buildEditor(news);
   }
@@ -650,7 +674,7 @@ export function buildRoleCenter(roleCode: string, news: NewsItem[], events: Even
     return buildAnalyst(news, events);
   }
   if (roleCode === 'ADMIN') {
-    return buildAdmin(news, events);
+    return buildAdmin(news, events, managedAccounts, adminOperations);
   }
   return buildUser(news, historyIds, favoriteIds);
 }

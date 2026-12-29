@@ -1,0 +1,5 @@
+PASS 1.9 fixed chip highlight bug by evaluating selected state directly in build(); all four filter groups turn red
+PASS 1.9 reviewer small table and persisted account enable/reset/role management with audit logging present
+REVIEW small table 全部=82,已通过=73,已驳回=7,待办=2
+ACCOUNT defaults=5; action mock -> accounts enabled/role/password updated, operations 10->11, modify type 2->3
+PASS 1.9 summary numbers match real records and account action changes are represented in audit count

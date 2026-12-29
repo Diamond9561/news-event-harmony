@@ -9,81 +9,174 @@
 > hvigor [32mFinished :entry:default@GeneratePkgSdkInfo... after 2 ms [39m
 > hvigor [32mFinished :entry:default@ProcessIntegratedHsp... after 1 ms [39m
 > hvigor [32mFinished :entry:default@BuildNativeWithCmake... after 1 ms [39m
-> hvigor [32mFinished :entry:default@MakePackInfo... after 4 ms [39m
+> hvigor [32mFinished :entry:default@MakePackInfo... after 3 ms [39m
 > hvigor [32mFinished :entry:default@SyscapTransform... after 10 ms [39m
-> hvigor [32mFinished :entry:default@ProcessProfile... after 152 ms [39m
-> hvigor [32mFinished :entry:default@ProcessRouterMap... after 4 ms [39m
+> hvigor [32mFinished :entry:default@ProcessProfile... after 145 ms [39m
+> hvigor [32mFinished :entry:default@ProcessRouterMap... after 2 ms [39m
 > hvigor [32mFinished :entry:default@ProcessShareConfig... after 2 ms [39m
 > hvigor [32mFinished :entry:default@ProcessStartupConfig... after 2 ms [39m
 > hvigor [32mFinished :entry:default@BuildNativeWithNinja... after 1 ms [39m
-> hvigor [32mFinished :entry:default@ProcessResource... after 4 ms [39m
-> hvigor [32mFinished :entry:default@GenerateLoaderJson... after 10 ms [39m
+> hvigor [32mFinished :entry:default@ProcessResource... after 3 ms [39m
+> hvigor [32mFinished :entry:default@GenerateLoaderJson... after 9 ms [39m
 > hvigor [32mUP-TO-DATE :entry:default@ProcessLibs...  [39m
-> hvigor [32mFinished :entry:default@CompileResource... after 251 ms [39m
+> hvigor [32mFinished :entry:default@CompileResource... after 284 ms [39m
 > hvigor [32mUP-TO-DATE :entry:default@DoNativeStrip...  [39m
 > hvigor [32mFinished :entry:default@BuildJS... after 2 ms [39m
 > hvigor [32mUP-TO-DATE :entry:default@CacheNativeLibs...  [39m
-> hvigor WARN: WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:37:41
+> hvigor WARN: WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:44:41
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:39:19
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:46:19
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:40:29
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:47:29
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:40:44
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:47:44
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:42:12
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:49:12
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:46:37
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:53:37
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:47:19
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:54:19
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:48:27
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:55:27
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:48:42
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:55:42
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:50:12
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:57:12
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:54:37
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:61:37
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:56:19
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:63:19
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:58:24
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:65:24
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:58:39
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:65:39
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:59:26
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:66:26
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:59:43
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:66:43
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:60:24
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:67:24
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:60:41
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:67:41
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:61:27
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:68:27
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:61:42
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:68:42
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:64:12
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:71:12
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:76:37
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:78:19
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:79:39
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:79:56
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:85:28
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:85:45
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:86:27
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:86:42
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:87:35
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:87:52
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:88:29
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:88:46
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:92:12
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:96:32
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:106:37
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:108:19
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:110:20
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:110:37
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:111:23
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:111:40
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:112:31
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:112:48
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:113:28
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:113:45
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:114:22
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:114:39
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:115:24
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:115:39
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:116:25
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:116:40
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/LocalStore.ets:119:12
  Function may throw exceptions. Special handling is required.
 
 WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/utils/HttpClient.ets:124:24
@@ -179,46 +272,46 @@ WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/views/H
 WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/views/HomePage.ets:431:22
  'showToast' has been deprecated.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/views/MinePage.ets:120:14
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/views/MinePage.ets:121:14
  'pushUrl' has been deprecated.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/views/MinePage.ets:120:14
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/views/MinePage.ets:121:14
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/views/MinePage.ets:128:12
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/views/MinePage.ets:129:12
  'pushUrl' has been deprecated.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/views/MinePage.ets:128:12
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/views/MinePage.ets:129:12
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/views/MinePage.ets:137:12
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/views/MinePage.ets:138:12
  'pushUrl' has been deprecated.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/views/MinePage.ets:137:12
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/views/MinePage.ets:138:12
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/views/MinePage.ets:141:22
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/views/MinePage.ets:142:22
  'show' has been deprecated.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/views/MinePage.ets:146:22
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/views/MinePage.ets:147:22
  'showToast' has been deprecated.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/views/MinePage.ets:152:5
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/views/MinePage.ets:153:5
  'AlertDialog' has been deprecated.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/views/MinePage.ets:152:17
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/views/MinePage.ets:153:17
  'show' has been deprecated.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/views/MinePage.ets:170:12
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/views/MinePage.ets:171:12
  'clear' has been deprecated.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/views/MinePage.ets:171:12
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/views/MinePage.ets:172:12
  'replaceUrl' has been deprecated.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/views/MinePage.ets:171:12
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/views/MinePage.ets:172:12
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/views/MinePage.ets:423:20
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/views/MinePage.ets:424:20
  'pushUrl' has been deprecated.
 
 WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/components/PageHeader.ets:12:12
@@ -281,41 +374,68 @@ WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/L
 WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/ListPage.ets:115:12
  'back' has been deprecated.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:141:44
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:144:44
  'getParams' has been deprecated.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:161:14
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:164:14
  'back' has been deprecated.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:201:14
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:205:14
  'pushUrl' has been deprecated.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:201:14
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:205:14
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:204:14
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:208:14
  'pushUrl' has been deprecated.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:204:14
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:208:14
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:222:5
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:226:5
  'AlertDialog' has been deprecated.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:222:17
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:226:17
  'show' has been deprecated.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:247:20
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:251:20
  'showToast' has been deprecated.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:247:20
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:251:20
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:251:18
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:255:18
  'showToast' has been deprecated.
 
-WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:251:18
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:255:18
  Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:277:20
+ 'showToast' has been deprecated.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:277:20
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:291:18
+ 'showToast' has been deprecated.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:291:18
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:296:5
+ 'AlertDialog' has been deprecated.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:296:17
+ 'show' has been deprecated.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:314:5
+ 'AlertDialog' has been deprecated.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:314:17
+ 'show' has been deprecated.
+
+WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/RoleCenterPage.ets:333:22
+ 'show' has been deprecated.
 
 WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/HistoryManagePage.ets:88:5
  'AlertDialog' has been deprecated.
@@ -339,14 +459,14 @@ WARN: ArkTS:WARN File: F:/Harmony_NewsEventManagement/entry/src/main/ets/pages/H
  'back' has been deprecated.
 
 
-> hvigor [32mFinished :entry:default@CompileArkTS... after 3 s 781 ms [39m
+> hvigor [32mFinished :entry:default@CompileArkTS... after 3 s 274 ms [39m
 > hvigor [32mFinished :entry:default@GeneratePkgModuleJson... after 2 ms [39m
 > hvigor [32mFinished :entry:default@ProcessCompiledResources... after 1 ms [39m
-> hvigor [32mFinished :entry:default@PackageHap... after 412 ms [39m
-> hvigor [32mFinished :entry:default@PackingCheck... after 5 ms [39m
+> hvigor [32mFinished :entry:default@PackageHap... after 403 ms [39m
+> hvigor [32mFinished :entry:default@PackingCheck... after 4 ms [39m
 > hvigor WARN: Will skip sign 'hos_hap'. No signingConfigs profile is configured in current project.
              If needed, configure the signingConfigs in F:\Harmony_NewsEventManagement\build-profile.json5.
 > hvigor [32mFinished :entry:default@SignHap... after 2 ms [39m
 > hvigor [32mFinished :entry:default@CollectDebugSymbol... after 1 ms [39m
 > hvigor [32mFinished :entry:assembleHap... after 1 ms [39m
-> hvigor [32mBUILD SUCCESSFUL in 8 s 48 ms [39m
+> hvigor [32mBUILD SUCCESSFUL in 7 s 634 ms [39m

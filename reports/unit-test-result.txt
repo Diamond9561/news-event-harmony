@@ -73,4 +73,6 @@ test=审核记录支持状态标签与标题搜索
 result=Success
 test=角色页下钻使用可回退的 section 历史栈
 result=Success
-Tests run: 37, Failure: 0, Error: 0, Pass: 37, Ignore: 0
+test=管理员账户管理状态变化并生成动态操作记录
+result=Success
+Tests run: 38, Failure: 0, Error: 0, Pass: 38, Ignore: 0

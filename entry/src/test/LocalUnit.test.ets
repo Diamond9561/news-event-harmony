@@ -1,5 +1,13 @@
 import { describe, it, expect } from '@ohos/hypium';
-import { AiReply, EventItem, NewsItem, ReviewDecision, User } from '../main/ets/models/Models';
+import {
+  AdminOperationRecord,
+  AiReply,
+  EventItem,
+  ManagedAccount,
+  NewsItem,
+  ReviewDecision,
+  User
+} from '../main/ets/models/Models';
 import { MOCK_CATEGORIES, MOCK_EVENTS, MOCK_NEWS } from '../main/ets/testdata/MockData';
 import {
   DEMO_ACCOUNTS,
@@ -36,6 +44,7 @@ import {
   RoleSection,
   visibleRoleSections
 } from '../main/ets/utils/RoleCenter';
+import { defaultManagedAccounts } from '../main/ets/utils/AccountCenter';
 
 export default function localUnitTest() {
   describe('新闻事件通核心逻辑', () => {
@@ -462,6 +471,12 @@ export default function localUnitTest() {
       const searched: RoleRecord[] = filterReviewRecords(records, '全部', keyword);
       expect(searched.length > 0).assertTrue();
       expect(searched.every((record: RoleRecord) => record.title.indexOf(keyword) >= 0)).assertTrue();
+      const metrics: RoleMetric[] = findRoleSection(data, 'records')?.metrics ?? [];
+      expect(metrics.map((item: RoleMetric) => item.label).join(',')).assertEqual('全部,已通过,已驳回,待办');
+      expect(metrics[0].value).assertEqual(82);
+      expect(metrics[1].value).assertEqual(73);
+      expect(metrics[2].value).assertEqual(7);
+      expect(metrics[3].value).assertEqual(2);
     });
 
     it('角色页下钻使用可回退的 section 历史栈', 0, () => {
@@ -475,6 +490,34 @@ export default function localUnitTest() {
       expect(history[0]).assertEqual('stats');
       history = popSectionKey(history);
       expect(history.length).assertEqual(0);
+    });
+
+    it('管理员账户管理状态变化并生成动态操作记录', 0, () => {
+      const accounts: ManagedAccount[] = defaultManagedAccounts();
+      accounts[1].enabled = false;
+      accounts[1].roleCode = 'REVIEWER';
+      accounts[1].passwordResetAt = '2026-12-29 20:00:00';
+      accounts[1].updatedAt = '2026-12-29 20:00:00';
+      const operation: AdminOperationRecord = {
+        id: 'account-editor-test', actor: '系统管理员', operationType: '修改',
+        objectName: '用户账户 editor：停用账户', time: '2026-12-29 20:00:00', newsId: 0, eventId: 0
+      };
+      const data: RoleCenterData = buildRoleCenter('ADMIN', MOCK_NEWS, MOCK_EVENTS, [], [], [], accounts, [operation]);
+      const accountSection: RoleSection | undefined = findRoleSection(data, 'metric-admin-accounts');
+      expect(accountSection?.kind).assertEqual('account-manage');
+      const editor: RoleRecord | undefined = accountSection?.records.find((record: RoleRecord) =>
+        record.key === 'account-editor');
+      expect(editor?.badge).assertEqual('已停用');
+      expect((editor?.subtitle ?? '').indexOf('审核') >= 0).assertTrue();
+      expect((editor?.subtitle ?? '').indexOf('重置为123456') >= 0).assertTrue();
+      const operations: RoleSection | undefined = findRoleSection(data, 'operations');
+      expect(operations?.records.length).assertEqual(11);
+      const dynamic: RoleRecord | undefined = operations?.records.find((record: RoleRecord) =>
+        record.key === 'admin-dynamic-account-editor-test');
+      expect(dynamic?.actor).assertEqual('系统管理员');
+      expect(dynamic?.operationType).assertEqual('修改');
+      expect((dynamic?.objectName ?? '').indexOf('停用账户') >= 0).assertTrue();
+      expect(findRoleSection(data, 'overview')?.metrics[3].value).assertEqual(11);
     });
   });
 }
